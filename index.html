@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>Magma Diffusion</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+  /* Charte graphique MGR « Crépuscule » : jaune moutarde, pêche, bleu, bleu de Prusse et lin. Titres en Darumadrop One, texte en Outfit, comme sur le site. */
+  :root {
+    --moutarde: #F2A945; --peche: #E6694F; --bleu: #3A7D9A; --prusse: #1B2436; --lin: #F9F6F0;
+    --carte: #FFFFFF; --ligne: rgba(27, 36, 54, .14); --doux: #565F72;
+    --bleu-texte: #2B6077; --peche-texte: #A4412B; --moutarde-texte: #774C0D;
+    --moutarde-clair: #FCEBD2; --peche-clair: #FBE4DE; --bleu-clair: #E1EDF2; --gris-etape: #D8D2C6;
+    --police-titre: "Darumadrop One", "Trebuchet MS", "Segoe UI", sans-serif;
+    --police-texte: Outfit, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--police-texte); font-size: 15px; line-height: 1.45; background: var(--lin); color: var(--prusse); }
+  h2 { font-family: var(--police-titre); font-weight: 400; font-size: 27px; line-height: 1.15; margin: 30px 0 12px; }
+  h3 { font-family: var(--police-titre); font-weight: 400; margin: 0; line-height: 1.1; }
+  a { color: var(--bleu-texte); font-weight: 600; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+  .icone { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  button { font: inherit; font-weight: 600; cursor: pointer; border-radius: 999px; padding: 8px 18px; border: 2px solid var(--prusse); background: transparent; color: var(--prusse); }
+  button:disabled { opacity: .5; cursor: wait; }
+  button.principal { background: var(--moutarde); border-color: var(--moutarde); }
+  button.principal:hover:not(:disabled) { background: #EA9C2F; border-color: #EA9C2F; }
+  button.secondaire { border-color: var(--bleu); color: var(--bleu-texte); }
+  button.danger { border-color: var(--peche); color: var(--peche-texte); }
+  button.discret { border-color: var(--ligne); color: var(--doux); }
+
+  header { background: var(--prusse); color: var(--lin); padding: 14px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .logo { width: 36px; height: 46px; flex: none; }
+  .marque { display: flex; flex-direction: column; line-height: 1.05; }
+  .marque small { font-family: var(--police-titre); color: var(--moutarde); font-size: 12px; letter-spacing: .18em; }
+  .marque strong { font-family: var(--police-titre); font-weight: 400; font-size: 29px; color: var(--lin); }
+  .badge { font-size: 12px; font-weight: 700; letter-spacing: .06em; padding: 4px 12px; border-radius: 999px; }
+  .badge.test { background: var(--peche); color: var(--prusse); }
+  .badge.prod { background: var(--bleu); color: #FFFFFF; }
+  .badge.pause { background: var(--lin); color: var(--prusse); }
+  .espace { flex: 1; }
+  header button { border-color: rgba(249, 246, 240, .55); color: var(--lin); padding: 6px 16px; }
+
+  nav { position: sticky; top: 0; z-index: 5; background: var(--lin); border-bottom: 1px solid var(--ligne); display: flex; gap: 4px; padding: 10px 22px; overflow-x: auto; }
+  nav button { border: none; padding: 8px 16px; white-space: nowrap; }
+  nav button[aria-selected="true"] { background: var(--prusse); color: var(--lin); }
+  .compteur { display: inline-block; min-width: 22px; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--peche); color: var(--prusse); font-size: 12px; text-align: center; }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 8px 22px 70px; }
+  .intro { color: var(--doux); margin: -4px 0 16px; max-width: 680px; }
+  .bandeau { border-radius: 16px; padding: 12px 16px; margin-top: 16px; font-size: 14px; border-left: 6px solid var(--moutarde); background: var(--moutarde-clair); }
+  .bandeau.erreur { border-left-color: var(--peche); background: var(--peche-clair); }
+  .bandeau.ok { border-left-color: var(--bleu); background: var(--bleu-clair); }
+  .bandeau ul { margin: 6px 0 0 18px; padding: 0; }
+  .bandeau button { margin-top: 8px; }
+
+  /* À vous de jouer */
+  .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .tuile { text-align: left; border: none; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; min-height: 130px; box-shadow: 0 6px 0 rgba(27, 36, 54, .12); transition: transform .12s; }
+  .tuile:hover { transform: translateY(-2px); }
+  .tuile .n { font-family: var(--police-titre); font-size: 44px; line-height: 1; }
+  .tuile .lib { font-weight: 600; font-size: 15px; }
+  .tuile .icone { width: 28px; height: 28px; }
+  .tuile.moutarde { background: var(--moutarde); color: var(--prusse); }
+  .tuile.peche { background: var(--peche); color: var(--prusse); }
+  .tuile.bleu { background: var(--bleu); color: #FFFFFF; }
+  .tuile.calme { background: var(--carte); color: var(--doux); box-shadow: none; border: 2px dashed var(--ligne); }
+
+  /* Contrôle */
+  .controle { background: var(--carte); border: 2px solid var(--ligne); border-radius: 24px; padding: 18px 22px; margin-top: 16px; display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: 14px 28px; align-items: start; }
+  .controle .etat { display: flex; flex-direction: column; gap: 6px; }
+  .controle .etat p { margin: 0; color: var(--doux); font-size: 13.5px; }
+  .garanties { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .garanties li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  .garanties .icone { width: 20px; height: 20px; color: var(--bleu-texte); margin-top: 1px; }
+  .garanties li.alerte .icone { color: var(--peche-texte); }
+  .garanties li button { margin-left: 6px; padding: 2px 12px; font-size: 13px; }
+
+  .interrupteur { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+  .interrupteur input { -webkit-appearance: none; appearance: none; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 999px; background: #CDD1D8; position: relative; cursor: pointer; transition: background .15s; }
+  .interrupteur input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(27, 36, 54, .3); transition: transform .15s; }
+  .interrupteur input:checked { background: var(--moutarde); }
+  .interrupteur input:checked::after { transform: translateX(20px); }
+  .interrupteur input:disabled { cursor: wait; opacity: .6; }
+  .interrupteur.grand { font-family: var(--police-titre); font-weight: 400; font-size: 24px; }
+
+  /* Groupes */
+  .groupes { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 16px; }
+  .groupe { background: var(--carte); border: 2px solid var(--ligne); border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .groupe.on { border-color: var(--moutarde); box-shadow: 0 6px 0 var(--moutarde); }
+  .groupe h3 { font-size: 24px; }
+  .groupe p { margin: 0; font-size: 13.5px; color: var(--doux); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .groupe .interrupteur { margin-top: auto; }
+  .etiquette { align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: var(--moutarde-clair); color: var(--moutarde-texte); }
+  .pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-size: 13px; color: var(--doux); border-top: 1px dashed var(--ligne); padding-top: 10px; }
+  .note { font-size: 13px; color: var(--doux); margin-top: 14px; }
+
+  /* Affiches (inspirées des affiches de la charte) */
+  .affiches { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 28px; }
+  .affiche { border-radius: 26px; padding: 22px 24px; }
+  .affiche small { font-family: var(--police-titre); letter-spacing: .18em; font-size: 12px; }
+  .affiche h2 { margin: 2px 0 14px; }
+  .affiche.moutarde { background: var(--moutarde); color: var(--prusse); }
+  .affiche.bleu { background: var(--bleu); color: #FFFFFF; }
+  .affiche.bleu h2 { color: var(--prusse); }
+  .rang { display: flex; align-items: center; gap: 12px; padding: 5px 0; }
+  .rang .n { font-family: var(--police-titre); font-size: 24px; min-width: 62px; }
+  .rang .d { font-weight: 600; min-width: 52px; }
+  .rang .trait { flex: 1; min-width: 18px; height: 2px; border-radius: 2px; background: currentColor; opacity: .45; }
+  .rang .lib { text-align: right; font-weight: 500; }
+  .rang .bloc { text-align: right; max-width: 72%; display: flex; flex-direction: column; }
+  .rang .bloc strong { font-weight: 700; }
+  .rang .bloc span { font-size: 13.5px; }
+  .rang.fort .lib { font-weight: 700; }
+  .rang .bloc .detail { font-size: 12.5px; opacity: .85; }
+  .affiche .vide-affiche { opacity: .85; font-size: 14px; margin: 6px 0; }
+  .creneau { margin-top: 12px; font-size: 13px; }
+  .lancer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 24px; }
+  .lancer button { padding: 11px 24px; font-size: 16px; }
+  .aide { font-size: 12.5px; color: var(--doux); margin-top: 4px; }
+
+  /* Avancement */
+  .filtres { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .filtres button { padding: 5px 14px; font-size: 14px; border-color: var(--ligne); }
+  .filtres button[aria-pressed="true"] { background: var(--prusse); border-color: var(--prusse); color: var(--lin); }
+  .barre { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: var(--carte); border: 2px solid var(--ligne); }
+  .barre span { display: block; height: 100%; }
+  .frise { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 14px; }
+  .etape { background: var(--carte); border-radius: 20px; padding: 14px 14px 12px; border-top: 8px solid var(--gris-etape); position: relative; }
+  .etape .n { font-family: var(--police-titre); font-size: 38px; line-height: 1; }
+  .etape .lib { font-weight: 600; font-size: 14px; margin-top: 4px; }
+  .etape .exp { font-size: 12.5px; color: var(--doux); margin-top: 2px; }
+  .cotes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .cote { display: flex; align-items: center; gap: 8px; background: var(--carte); border: 2px solid var(--ligne); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .cote strong { font-family: var(--police-titre); font-weight: 400; font-size: 20px; }
+  .pastille { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+
+  /* Appels */
+  .appel { background: var(--carte); border: 2px solid var(--ligne); border-radius: 22px; padding: 18px 20px; margin-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 10px 20px; }
+  .appel h3 { font-size: 24px; }
+  .appel .meta { grid-column: 1 / -1; margin-top: -4px; }
+  .raison { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; background: var(--peche-clair); border-radius: 16px; padding: 10px 14px; }
+  .raison .icone { color: var(--peche-texte); margin-top: 2px; }
+  .numero { grid-row: 1; grid-column: 2; align-self: start; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; background: var(--moutarde); color: var(--prusse); border-radius: 999px; padding: 9px 18px; font-weight: 700; white-space: nowrap; }
+  .numero.inconnu { background: var(--lin); color: var(--doux); font-weight: 500; border: 2px dashed var(--ligne); }
+  .appel details, .appel .actions, .appel .formulaire { grid-column: 1 / -1; }
+  .formulaire { background: var(--lin); border-radius: 16px; padding: 12px 14px; }
+  select { font: inherit; color: var(--prusse); border: 2px solid var(--ligne); border-radius: 14px; padding: 8px 12px; background: #FFFFFF; }
+
+  /* File de validation */
+  .vide { text-align: center; color: var(--doux); padding: 40px 0; }
+  .soleil { width: 92px; height: 92px; display: block; margin: 0 auto 10px; }
+  .carte { background: var(--carte); border: 2px solid var(--ligne); border-radius: 20px; padding: 16px 18px; margin-top: 16px; }
+  .carte.lecture { opacity: .7; }
+  .entete { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 8px; }
+  .puce { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 3px 10px; border-radius: 999px; background: var(--lin); color: var(--prusse); border: 1px solid var(--ligne); }
+  .s-ok { background: var(--bleu-clair); color: var(--bleu-texte); border-color: transparent; }
+  .s-alerte { background: var(--moutarde-clair); color: var(--moutarde-texte); border-color: transparent; }
+  .s-stop { background: var(--peche-clair); color: var(--peche-texte); border-color: transparent; }
+  .dest { font-weight: 700; }
+  .meta { color: var(--doux); font-size: 12.5px; }
+  label.champ { display: block; font-size: 12.5px; font-weight: 600; color: var(--doux); margin: 12px 0 4px; }
+  input[type=text], input[type=password], textarea { width: 100%; font: inherit; color: var(--prusse); border: 2px solid var(--ligne); border-radius: 14px; padding: 9px 12px; background: #FFFFFF; }
+  input[type=text]:focus, input[type=password]:focus, textarea:focus, select:focus { border-color: var(--bleu); outline: none; }
+  textarea { line-height: 1.55; resize: vertical; min-height: 160px; }
+  input:disabled { background: var(--lin); color: var(--doux); }
+  .infos { background: var(--moutarde-clair); border-radius: 14px; padding: 10px 14px; margin-top: 10px; font-size: 13.5px; }
+  .infos strong { display: block; margin-bottom: 4px; }
+  .conseil { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--peche-clair); border-radius: 14px; padding: 10px 14px; margin-top: 10px; font-size: 13.5px; }
+  .conseil .icone { color: var(--peche-texte); }
+  .conseil button { padding: 2px 12px; font-size: 13px; }
+  details { margin-top: 10px; border-top: 1px dashed var(--ligne); padding-top: 8px; }
+  summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--doux); }
+  pre { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 13px; background: var(--lin); border-radius: 12px; padding: 10px 12px; margin: 8px 0 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+  .consigne { display: none; margin-top: 10px; }
+  .consigne.ouverte { display: block; }
+  .retour { font-size: 13.5px; }
+  .retour.ok { color: var(--bleu-texte); }
+  .retour.erreur { color: var(--peche-texte); }
+
+  /* Connexion */
+  .connexion { min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 30px 18px; }
+  .carte-connexion { width: 100%; max-width: 400px; background: var(--carte); border-radius: 28px; padding: 28px 28px 24px; box-shadow: 0 8px 0 var(--moutarde); border: 2px solid var(--moutarde); }
+  .carte-connexion h2 { margin: 0 0 6px; }
+  .carte-connexion p { margin: 0; color: var(--doux); font-size: 14px; }
+  .carte-connexion button { width: 100%; margin-top: 18px; padding: 11px 18px; font-size: 16px; }
+  .carte-connexion .retour { display: block; margin-top: 12px; min-height: 20px; }
+  .soleil-petit { width: 64px; height: 64px; margin: 0 0 8px; }
+
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20; max-width: min(92vw, 580px); background: var(--prusse); color: var(--lin); padding: 12px 20px; border-radius: 16px; box-shadow: 0 10px 28px rgba(27, 36, 54, .3); font-weight: 500; }
+  .toast.erreur { background: var(--peche-texte); }
+
+  @media (max-width: 760px) {
+    header, nav { padding-left: 14px; padding-right: 14px; }
+    main { padding: 4px 14px 70px; }
+    .controle { grid-template-columns: 1fr; }
+    .frise { grid-template-columns: repeat(2, 1fr); }
+    .appel { grid-template-columns: 1fr; }
+    .numero { grid-row: auto; grid-column: 1; justify-self: start; }
+    .affiche { padding: 18px; }
+    .rang .n { min-width: 50px; font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+</svg>
+<header>
+  <svg class="logo" viewBox="434 345 372 477" aria-hidden="true" focusable="false">
+    <path fill="#F2A945" transform="matrix(1.069641,0,0,1,-970.665504,-956.235044)" d="M1442.729,1361.693C1440.202,1349.319 1324.452,1364.557 1323.352,1346.287C1322.289,1328.621 1419.208,1310.478 1487.179,1312C1585.077,1314.192 1651.44,1331.62 1651.007,1344.287C1650.415,1361.569 1533.222,1349.319 1531.63,1361.693C1530.439,1370.942 1626.224,1386.081 1626.19,1404.054C1626.177,1411.059 1536.202,1401.168 1536.349,1406.463C1536.551,1413.739 1606.581,1431.477 1606.765,1446.208C1606.886,1455.887 1535.337,1445.204 1533.921,1449.821C1531.721,1456.991 1590.746,1475.393 1586.126,1487.157C1584.509,1491.273 1487.179,1488.361 1487.179,1488.361C1487.179,1488.361 1389.85,1491.273 1388.233,1487.157C1383.613,1475.393 1442.638,1456.991 1440.438,1449.821C1439.022,1445.204 1368.625,1455.825 1367.594,1446.208C1365.909,1430.477 1437.84,1416.738 1438.01,1406.463C1438.114,1400.166 1348.182,1409.059 1348.169,1404.054C1348.122,1385.081 1440.326,1373.693 1442.729,1361.693Z"/>
+    <path fill="#F2A945" transform="translate(-661.989493,211.377728)" d="M1360.349,341.96C1368.897,340.236 1377.426,344.998 1380.443,353.179C1397.854,405.948 1456.715,584.698 1456.715,584.698C1457.9,588.297 1457.287,592.246 1455.066,595.316C1452.845,598.385 1449.286,600.203 1445.497,600.203L1118.647,600.203C1114.858,600.203 1111.299,598.385 1109.078,595.316C1106.857,592.246 1106.243,588.297 1107.428,584.698C1107.428,584.698 1167.163,404.022 1184.734,350.877C1187.475,342.589 1195.844,337.532 1204.456,338.962C1225.483,342.528 1264.136,348.398 1289.703,348.398C1315.942,348.399 1340.299,345.736 1360.349,341.96Z"/>
+    <g transform="matrix(0.720183,0,0,1.136403,258.197659,120.566633)"><path fill="#F9F6F0" d="M381.351,583.643C354.32,580.494 335,572.211 335,562.5C335,552.475 355.589,543.972 383.997,541.068C397.5,539.8 412.8,539.8 426.226,540.99C455.035,543.818 476,552.384 476,562.5C476,572.201 456.72,580.477 429.732,583.634C415.9,585.1 396.2,585.1 381.351,583.643Z"/><path fill="#F2A945" d="M383.997,533L383.997,541.068C384.674,542.686 384.522,544.671 382.259,546.856C381.783,547.316 381.214,547.784 380.539,548.26C376.17,552.14 373.547,557.099 373.547,562.501C373.547,567.284 375.603,571.719 379.107,575.366C380.114,576.415 381.242,577.399 382.474,578.306C383.518,579.82 383.829,581.742 381.351,583.643L381.351,592L429.732,592L429.732,583.634C424.743,582.296 426.96,578.57 428.864,576.344C429.7,575.367 430.476,574.679 430.554,574.61C433.633,571.113 435.418,566.958 435.418,562.501C435.418,557.501 433.17,552.879 429.37,549.142C426.755,545.358 426.07,542.758 426.226,540.99L426.226,533Z"/></g>
+    <g transform="matrix(0.720183,0,0,1.136403,405.689837,120.566633)"><path fill="#F9F6F0" d="M381.351,583.643C354.32,580.494 335,572.211 335,562.5C335,552.475 355.589,543.972 383.997,541.068C397.5,539.8 412.8,539.8 426.226,540.99C455.035,543.818 476,552.384 476,562.5C476,572.201 456.72,580.477 429.732,583.634C415.9,585.1 396.2,585.1 381.351,583.643Z"/><path fill="#F2A945" d="M383.997,533L383.997,541.068C384.674,542.686 384.522,544.671 382.259,546.856C381.783,547.316 381.214,547.784 380.539,548.26C376.17,552.14 373.547,557.099 373.547,562.501C373.547,567.284 375.603,571.719 379.107,575.366C380.114,576.415 381.242,577.399 382.474,578.306C383.518,579.82 383.829,581.742 381.351,583.643L381.351,592L429.732,592L429.732,583.634C424.743,582.296 426.96,578.57 428.864,576.344C429.7,575.367 430.476,574.679 430.554,574.61C433.633,571.113 435.418,566.958 435.418,562.501C435.418,557.501 433.17,552.879 429.37,549.142C426.755,545.358 426.07,542.758 426.226,540.99L426.226,533Z"/></g>
+  </svg>
+  <div class="marque"><small>MAGMA GROOVE RECORDS</small><strong>Diffusion</strong></div>
+  <span id="mode" class="badge" hidden></span>
+  <span id="badgePause" class="badge pause" hidden>EN PAUSE</span>
+  <span class="espace"></span>
+  <button id="btnActualiser" type="button" hidden>Actualiser</button>
+  <button id="btnDeconnexion" type="button" hidden>Se déconnecter</button>
+</header>
+<div id="ecranConnexion" class="connexion" hidden>
+  <form id="formConnexion" class="carte-connexion" autocomplete="on">
+    <svg class="soleil-petit" viewBox="0 0 120 120" aria-hidden="true"><g fill="#E6694F"><rect x="56" y="4" width="8" height="24" rx="4"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(45 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(90 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(135 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(180 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(225 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(270 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(315 60 60)"/></g><circle cx="60" cy="60" r="27" fill="#F2A945"/></svg>
+    <h2>Bonjour !</h2>
+    <p>Entrez le mot de passe de l’équipe pour ouvrir la console de diffusion.</p>
+    <input type="text" name="username" value="Magma Diffusion" autocomplete="username" hidden>
+    <label class="champ" for="motDePasse">Mot de passe</label>
+    <input type="password" id="motDePasse" name="password" autocomplete="current-password" required>
+    <button id="btnConnexion" class="principal" type="submit">Entrer</button>
+    <span id="retourConnexion" class="retour erreur" role="alert"></span>
+  </form>
+</div>
+<nav id="navigation" role="tablist" aria-label="Sections" hidden>
+  <button id="onglet-accueil" type="button" role="tab" aria-selected="true" aria-controls="vue-accueil">Accueil</button>
+  <button id="onglet-file" type="button" role="tab" aria-selected="false" aria-controls="vue-file">À valider<span id="compteur-file" class="compteur" hidden></span></button>
+  <button id="onglet-appels" type="button" role="tab" aria-selected="false" aria-controls="vue-appels">Appels<span id="compteur-appels" class="compteur" hidden></span></button>
+  <button id="onglet-avancement" type="button" role="tab" aria-selected="false" aria-controls="vue-avancement">Avancement</button>
+</nav>
+<main id="application" hidden>
+  <!-- ── Accueil ── -->
+  <section id="vue-accueil" role="tabpanel" aria-labelledby="onglet-accueil">
+    <div id="bandeaux"></div>
+    <h2>À vous de jouer</h2>
+    <div class="tuiles">
+      <button type="button" id="tuile-file" class="tuile moutarde"><svg class="icone"><use href="#i-mail"/></svg><span class="n" id="n-file">0</span><span class="lib" id="l-file">mail à valider</span></button>
+      <button type="button" id="tuile-appels" class="tuile peche"><svg class="icone"><use href="#i-tel"/></svg><span class="n" id="n-appels">0</span><span class="lib" id="l-appels">appel conseillé</span></button>
+      <button type="button" id="tuile-fiches" class="tuile bleu"><svg class="icone"><use href="#i-crayon"/></svg><span class="n" id="n-fiches">0</span><span class="lib" id="l-fiches">fiche à compléter</span></button>
+    </div>
+
+    <div class="controle">
+      <div class="etat">
+        <label class="interrupteur grand"><input type="checkbox" id="agentActif" role="switch" checked> <span id="etatAgent">Agent actif</span></label>
+        <p id="texteAgent">Il lit la boîte, prépare les mails et attend votre validation.</p>
+      </div>
+      <ul class="garanties" id="garanties"></ul>
+    </div>
+
+    <h2>Pour qui l’agent travaille</h2>
+    <p class="intro">Cochez les groupes pour lesquels l’agent prospecte en ce moment.</p>
+    <div id="groupes" class="groupes"><p class="vide">Chargement…</p></div>
+    <p class="note" id="noteGroupes">Les relances et les réponses continuent pour tous les groupes, même en pause.</p>
+
+    <div class="affiches">
+      <div class="affiche moutarde">
+        <small>MAGMA GROOVE RECORDS</small>
+        <h2>Cette semaine</h2>
+        <div id="semaine"></div>
+        <div class="creneau" id="creneau"></div>
+      </div>
+      <div class="affiche bleu">
+        <small>MAGMA GROOVE RECORDS</small>
+        <h2>Bientôt</h2>
+        <div id="bientot"></div>
+      </div>
+    </div>
+    <div class="lancer">
+      <button id="btnCycle" class="principal" type="button">Lancer un cycle maintenant</button>
+      <span class="aide" id="aideCycle">Sinon, l’agent tourne tout seul toutes les 15 minutes.</span>
+    </div>
+  </section>
+
+  <!-- ── À valider ── -->
+  <section id="vue-file" role="tabpanel" aria-labelledby="onglet-file" hidden>
+    <h2>À valider</h2>
+    <p class="intro">Relisez, corrigez si besoin, puis validez : rien ne part sans vous.</p>
+    <div id="liste"><p class="vide">Chargement…</p></div>
+  </section>
+
+  <!-- ── Appels ── -->
+  <section id="vue-appels" role="tabpanel" aria-labelledby="onglet-appels" hidden>
+    <h2>Appels conseillés</h2>
+    <p class="intro">L’agent pense qu’un coup de fil sera plus efficace qu’un mail. C’est vous qui appelez ; notez ensuite ce qui s’est dit, l’agent en tiendra compte.</p>
+    <div id="appels"><p class="vide">Chargement…</p></div>
+  </section>
+
+  <!-- ── Avancement ── -->
+  <section id="vue-avancement" role="tabpanel" aria-labelledby="onglet-avancement" hidden>
+    <h2>Avancement</h2>
+    <div class="filtres" id="filtres" role="group" aria-label="Filtrer par groupe"></div>
+    <div class="barre" id="barre" aria-hidden="true"></div>
+    <div class="frise" id="frise"></div>
+    <div class="cotes" id="cotes"></div>
+    <div class="affiches">
+      <div class="affiche bleu">
+        <small>MAGMA GROOVE RECORDS</small>
+        <h2>Prochaines étapes</h2>
+        <div id="prochaines"></div>
+      </div>
+      <div class="affiche moutarde">
+        <small>MAGMA GROOVE RECORDS</small>
+        <h2>Derniers événements</h2>
+        <div id="evenements"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+  'use strict';
+  // Toutes les données sont insérées avec textContent / value : aucun contenu reçu n’est interprété comme du HTML.
+  var STATUTS_ACTIFS = ['À valider', 'À valider ⚠', 'Bloqué', 'Erreur', 'À refaire'];
+  var VUES = ['accueil', 'file', 'appels', 'avancement'];
+  var ETAPES = [
+    { cle: 'prospecter', lib: 'À prospecter', exp: 'pas encore écrit', couleur: '#D8D2C6' },
+    { cle: 'contact', lib: 'Premier contact', exp: 'en attente de réponse', couleur: '#F2A945' },
+    { cle: 'relance', lib: 'Relancé', exp: 'au moins une relance', couleur: '#E6694F' },
+    { cle: 'discussion', lib: 'En discussion', exp: 'intéressé ou questions', couleur: '#3A7D9A' },
+    { cle: 'programme', lib: 'Programmé', exp: 'date posée', couleur: '#1B2436' }
+  ];
+  var COTES = [
+    { cle: 'plustard', lib: 'à recontacter plus tard', couleur: '#F2C98C' },
+    { cle: 'avous', lib: 'à compléter ou à regarder', couleur: '#E6694F' },
+    { cle: 'clos', lib: 'clos (refus, sans suite…)', couleur: '#B9BEC8' }
+  ];
+  var SOLEIL = '<svg class="soleil" viewBox="0 0 120 120" aria-hidden="true"><g fill="#E6694F">' +
+    [0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map(function (a) { return '<rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(' + a + ' 60 60)"/>'; }).join('') +
+    '</g><circle cx="60" cy="60" r="27" fill="#F2A945"/></svg>';
+  var donnees = null;
+  var filtreGroupe = '';
+
+  // ── Session ────────────────────────────────────────────────────
+  // Ouverte depuis le classeur, la console reçoit un jeton (inséré par le serveur ci-dessous).
+  // Ouverte par son lien, elle demande le mot de passe et garde le jeton dans ce navigateur pendant 30 jours.
+  var JETON_CLASSEUR = '';
+  var CLE_STOCKAGE = 'magmaDiffusionSession';
+  function lireJeton() { try { return window.localStorage.getItem(CLE_STOCKAGE) || ''; } catch (e) { return ''; } }
+  function garderJeton(j) {
+    try { if (j) window.localStorage.setItem(CLE_STOCKAGE, j); else window.localStorage.removeItem(CLE_STOCKAGE); } catch (e) { /* stockage indisponible : il faudra se reconnecter */ }
+  }
+  var jeton = JETON_CLASSEUR || lireJeton();
+
+  function ecranConnexion(message) {
+    document.getElementById('ecranConnexion').hidden = false;
+    ['navigation', 'application', 'btnActualiser', 'btnDeconnexion', 'mode', 'badgePause'].forEach(function (id) { document.getElementById(id).hidden = true; });
+    var r = document.getElementById('retourConnexion');
+    r.textContent = message || '';
+    document.getElementById('btnConnexion').disabled = false;
+    document.getElementById('motDePasse').focus();
+  }
+  function ecranApplication() {
+    document.getElementById('ecranConnexion').hidden = true;
+    document.getElementById('navigation').hidden = false;
+    document.getElementById('application').hidden = false;
+    document.getElementById('btnActualiser').hidden = false;
+    document.getElementById('btnDeconnexion').hidden = !!JETON_CLASSEUR;
+  }
+  function sessionPerdue(e) { return /CONNEXION_REQUISE/.test(e && e.message ? e.message : String(e)); }
+  function deconnecte(message) {
+    jeton = '';
+    garderJeton('');
+    ecranConnexion(message);
+  }
+
+  // Page autonome (console-web/) : adresse du script, remplie par outils/construire-console-web.js.
+  // Elle appelle le script par fetch, sans cookies Google : peu importe les comptes connectés dans le navigateur.
+  var ADRESSE_API = "https://script.google.com/macros/s/AKfycbw2CT03RfAt4LXET5iSyMbXencR2OqrIHiGSnJniOf7MmzIIzb1NtmPbAk8NgmqiVMA/exec";
+  function appeler(fonction, args, succes, echec) {
+    if (!ADRESSE_API && window.google && google.script && google.script.run) {
+      var r = google.script.run.withSuccessHandler(succes).withFailureHandler(echec);
+      r[fonction].apply(r, args);
+      return;
+    }
+    if (!ADRESSE_API) { echec(new Error('Adresse du serveur manquante.')); return; }
+    fetch(ADRESSE_API, {
+      method: 'POST', credentials: 'omit', redirect: 'follow', cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fonction: fonction, args: args })
+    })
+      .then(function (rep) {
+        if (!rep.ok) throw new Error('Le serveur ne répond pas (code ' + rep.status + ') : réessayez dans un instant.');
+        return rep.json();
+      })
+      .then(function (rep) {
+        if (rep && rep.ok) succes(rep.resultat);
+        else echec(new Error(rep && rep.erreur ? rep.erreur : 'Réponse inattendue du serveur.'));
+      })
+      .catch(function (e) {
+        echec(e && e.name === 'TypeError' ? new Error('Serveur injoignable : vérifiez la connexion Internet, puis réessayez.') : e);
+      });
+  }
+
+  // Tout appel au serveur passe par ici : le jeton de session part en premier argument.
+  function serveur(fonction, args, succes, echec) {
+    appeler(fonction, [jeton].concat(args || []), succes, function (e) {
+      if (sessionPerdue(e)) { deconnecte('Votre session a expiré : entrez de nouveau le mot de passe.'); return; }
+      if (echec) echec(e);
+    });
+  }
+
+  function el(tag, classe, texte) {
+    var n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (texte !== undefined && texte !== null) n.textContent = texte;
+    return n;
+  }
+  function icone(nom) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', 'icone');
+    s.setAttribute('aria-hidden', 'true');
+    var u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    u.setAttribute('href', '#i-' + nom);
+    s.appendChild(u);
+    return s;
+  }
+  function accord(n, singulier, pluriel) { return n > 1 ? pluriel : singulier; }
+  function messageErreur(e) { return 'Erreur : ' + (e && e.message ? e.message : e); }
+  function estActif(e) { return STATUTS_ACTIFS.indexOf(e.statut) !== -1; }
+  function vide(texte) {
+    var v = el('div', 'vide');
+    v.innerHTML = SOLEIL; // dessin fixe, aucune donnée
+    v.appendChild(el('p', null, texte));
+    return v;
+  }
+
+  function classeStatut(s) {
+    if (s === 'À valider') return 's-ok';
+    if (s === 'À valider ⚠' || s === 'À refaire') return 's-alerte';
+    if (s === 'Bloqué' || s === 'Erreur') return 's-stop';
+    return '';
+  }
+
+  function bandeau(type, titre, lignes) {
+    var b = el('div', 'bandeau ' + type);
+    b.appendChild(el('strong', null, titre));
+    if (lignes && lignes.length) {
+      var ul = el('ul');
+      lignes.forEach(function (l) { ul.appendChild(el('li', null, l)); });
+      b.appendChild(ul);
+    }
+    return b;
+  }
+
+  function toast(message, erreur) {
+    var t = document.getElementById('toast');
+    t.textContent = message;
+    t.className = 'toast' + (erreur ? ' erreur' : '');
+    t.hidden = false;
+    clearTimeout(toast.minuterie);
+    toast.minuterie = setTimeout(function () { t.hidden = true; }, erreur ? 10000 : 7000);
+  }
+
+  function montrer(vue) {
+    VUES.forEach(function (v) {
+      document.getElementById('vue-' + v).hidden = v !== vue;
+      document.getElementById('onglet-' + v).setAttribute('aria-selected', v === vue ? 'true' : 'false');
+    });
+    window.scrollTo(0, 0);
+  }
+
+  // Appel au serveur avec retour visible ; recharge les données ensuite.
+  function action(fonction, args, avant) {
+    if (avant) avant();
+    serveur(fonction, args,
+      function (msg) { toast(msg); charger(); },
+      function (e) { toast(messageErreur(e), true); charger(); });
+  }
+
+  function charger() {
+    if (!jeton) { ecranConnexion(''); return; }
+    ecranApplication();
+    serveur('consoleDonnees', [], afficher,
+      function (e) {
+        document.getElementById('bandeaux').replaceChildren(bandeau('erreur', messageErreur(e)));
+        document.getElementById('liste').replaceChildren(bandeau('erreur', messageErreur(e)));
+      });
+  }
+
+  function compteur(id, n) {
+    var c = document.getElementById(id);
+    c.textContent = n;
+    c.hidden = !n;
+  }
+
+  function afficher(d) {
+    donnees = d;
+    var s = d.stats;
+    var mode = document.getElementById('mode');
+    mode.textContent = s.modeTest ? 'MODE TEST' : 'PRODUCTION';
+    mode.className = 'badge ' + (s.modeTest ? 'test' : 'prod');
+    mode.hidden = false;
+    document.getElementById('badgePause').hidden = !s.pause;
+
+    var aTraiter = d.elements.filter(estActif).length;
+    var appels = (d.appels || []).length;
+    var p = (d.suivi && d.suivi.parStatut) || {};
+    var fiches = (p['À qualifier'] || 0) + (p['Humain requis'] || 0);
+    compteur('compteur-file', aTraiter);
+    compteur('compteur-appels', appels);
+    tuile('file', aTraiter, accord(aTraiter, 'mail à valider', 'mails à valider'));
+    tuile('appels', appels, accord(appels, 'appel conseillé', 'appels conseillés'));
+    tuile('fiches', fiches, accord(fiches, 'fiche à compléter', 'fiches à compléter') + ' (onglet Contacts)');
+
+    var bandeaux = document.getElementById('bandeaux');
+    bandeaux.replaceChildren();
+    if (s.configuration.length) bandeaux.appendChild(bandeau('alerte', 'Configuration à compléter', s.configuration));
+    if (s.ia.length === 1) bandeaux.appendChild(bandeau('alerte', 'Une seule IA configurée (' + s.ia[0] + ') : ajoutez-en une deuxième pour que la relecture soit faite par une IA différente de la rédaction.'));
+    if (s.pauseProspection && !s.pause) bandeaux.appendChild(bandeau('erreur', 'Prospection en pause : aucun groupe n’est en diffusion. Cochez au moins un groupe plus bas.'));
+
+    afficherControle(s);
+    afficherGroupes(d.groupes || [], d.suivi || {});
+    afficherSemaine(d, aTraiter);
+    afficherFile(d.elements);
+    afficherAppels(d.appels || []);
+    afficherAvancement();
+  }
+
+  function tuile(nom, n, libelle) {
+    document.getElementById('n-' + nom).textContent = n;
+    document.getElementById('l-' + nom).textContent = libelle;
+    document.getElementById('tuile-' + nom).classList.toggle('calme', !n);
+  }
+
+  // ── Contrôle humain ────────────────────────────────────────────
+  function afficherControle(s) {
+    var bascule = document.getElementById('agentActif');
+    bascule.checked = !s.pause;
+    bascule.disabled = false;
+    document.getElementById('etatAgent').textContent = s.pause ? 'Agent en pause' : 'Agent actif';
+    document.getElementById('texteAgent').textContent = s.pause
+      ? 'Il ne lit plus la boîte et ne prépare ni n’envoie rien. Les mails que vous validez vous-même partent quand même.'
+      : 'Il lit la boîte, prépare les mails et attend votre validation.';
+    document.getElementById('btnCycle').disabled = s.pause;
+    document.getElementById('aideCycle').textContent = s.pause ? 'Réactivez l’agent pour lancer un cycle.' : 'Sinon, l’agent tourne tout seul toutes les 15 minutes.';
+
+    var ul = document.getElementById('garanties');
+    ul.replaceChildren();
+    function garantie(ok, texte, bouton) {
+      var li = el('li', ok ? '' : 'alerte');
+      li.appendChild(icone(ok ? 'ok' : 'alerte'));
+      var t = el('span', null, texte);
+      if (bouton) t.appendChild(bouton);
+      li.appendChild(t);
+      ul.appendChild(li);
+    }
+    if (s.autonomie >= 1) {
+      var b = el('button', 'danger', 'Tout valider moi-même');
+      b.type = 'button';
+      b.addEventListener('click', function () { action('consoleControleTotal', [], function () { b.disabled = true; }); });
+      garantie(false, 'Les relances au contrôle qualité parfait partent sans vous (AUTONOMIE = 1).', b);
+    } else {
+      garantie(true, 'Rien ne part sans votre validation : chaque mail vous attend dans « À valider ».');
+    }
+    garantie(true, s.modeTest
+      ? 'Mode test : tout part vers votre adresse de test, jamais vers les contacts (sauf les adresses de rodage de l’équipe).'
+      : 'Production : les mails validés partent vers les contacts.');
+    garantie(true, 'Au plus ' + s.plafond + ' envois par jour, de ' + (s.heuresEnvoi || '9-18').replace('-', ' h à ') + ' h, et au plus ' + s.prospectionsParJour + ' premiers contacts préparés par jour.');
+    garantie(true, 'Chaque mail est relu par une seconde IA et un correcteur ; l’agent n’invente ni fait, ni lien, ni promesse.');
+  }
+
+  // ── Groupes en diffusion ───────────────────────────────────────
+  function afficherGroupes(groupes, suivi) {
+    var zone = document.getElementById('groupes');
+    zone.replaceChildren();
+    if (!groupes.length) { zone.appendChild(el('p', 'vide', 'Aucun groupe dans l’onglet Groupes.')); return; }
+    groupes.forEach(function (g) {
+      var c = el('article', 'groupe' + (g.enDiffusion ? ' on' : ''));
+      if (!g.actif) c.appendChild(el('span', 'etiquette', 'Fiche en préparation'));
+      c.appendChild(el('h3', null, g.nom));
+      if (g.pitch) c.appendChild(el('p', null, g.pitch));
+      var inter = el('label', 'interrupteur');
+      var bascule = el('input');
+      bascule.type = 'checkbox';
+      bascule.setAttribute('role', 'switch');
+      bascule.checked = g.enDiffusion;
+      inter.appendChild(bascule);
+      inter.appendChild(el('span', null, g.enDiffusion ? 'En diffusion' : 'En pause'));
+      c.appendChild(inter);
+      var pied = el('div', 'pied');
+      pied.appendChild(el('span', null, g.aProspecter + ' ' + accord(g.aProspecter, 'contact', 'contacts') + ' à prospecter'));
+      if (g.dossier) {
+        var a = el('a', null, 'Dossier de diffusion');
+        a.href = g.dossier;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        pied.appendChild(a);
+      }
+      c.appendChild(pied);
+      bascule.addEventListener('change', function () { changerGroupe(g, bascule); });
+      zone.appendChild(c);
+    });
+    var note = 'Les relances et les réponses continuent pour tous les groupes, même en pause.';
+    if (suivi.sansGroupe) note += ' ' + suivi.sansGroupe + ' ' + accord(suivi.sansGroupe, 'contact', 'contacts') + ' à prospecter sans groupe attribué : l’agent choisit parmi les groupes en diffusion.';
+    document.getElementById('noteGroupes').textContent = note;
+  }
+
+  function changerGroupe(g, bascule) {
+    if (bascule.checked && !g.actif && !window.confirm('La fiche de ' + g.nom + ' est marquée « en préparation » (Actif : NON dans l’onglet Groupes). La rendre active et lancer la diffusion ?')) {
+      bascule.checked = false;
+      return;
+    }
+    var noms = donnees.groupes.filter(function (x) { return x === g ? bascule.checked : x.enDiffusion; }).map(function (x) { return x.nom; });
+    action('consoleChoisirGroupes', [noms], function () { document.querySelectorAll('#groupes input').forEach(function (x) { x.disabled = true; }); });
+  }
+
+  // ── Affiches de l’accueil ──────────────────────────────────────
+  function rang(n, lib, fort) {
+    var r = el('div', 'rang' + (fort ? ' fort' : ''));
+    r.appendChild(el('span', 'n', String(n)));
+    r.appendChild(el('span', 'trait'));
+    r.appendChild(el('span', 'lib', lib));
+    return r;
+  }
+  function rangDate(quand, quoi, qui, detail) {
+    var r = el('div', 'rang');
+    r.appendChild(el('span', 'd', quand));
+    r.appendChild(el('span', 'trait'));
+    var b = el('span', 'bloc');
+    b.appendChild(el('strong', null, quoi));
+    b.appendChild(el('span', null, qui));
+    if (detail) b.appendChild(el('span', 'detail', detail));
+    r.appendChild(b);
+    return r;
+  }
+
+  function afficherSemaine(d, aTraiter) {
+    var s = d.stats;
+    var a = d.avancement || { semaine: {}, prochaines: [] };
+    var w = a.semaine || {};
+    var zone = document.getElementById('semaine');
+    zone.replaceChildren(
+      rang(w.Prospection || 0, accord(w.Prospection || 0, 'premier contact', 'premiers contacts')),
+      rang(w.Relance || 0, accord(w.Relance || 0, 'relance', 'relances')),
+      rang(w.recues || 0, accord(w.recues || 0, 'réponse reçue', 'réponses reçues'), (w.recues || 0) > 0),
+      rang(w['Réponse'] || 0, accord(w['Réponse'] || 0, 'réponse envoyée', 'réponses envoyées')),
+      rang(w.appels || 0, accord(w.appels || 0, 'appel passé', 'appels passés')),
+      rang(s.envoisJour + '/' + s.plafond, 'envois aujourd’hui')
+    );
+    var creneau = (s.creneau ? 'Créneau d’envoi ouvert' : 'Hors créneau d’envoi');
+    if (s.tauxSansRetouche !== null) creneau += ' · validés sans retouche : ' + s.tauxSansRetouche + ' % (' + s.nbEnvoyes + ' derniers)';
+    document.getElementById('creneau').textContent = creneau;
+
+    var bientot = document.getElementById('bientot');
+    bientot.replaceChildren();
+    var liste = (a.prochaines || []).slice(0, 5);
+    if (!liste.length) bientot.appendChild(el('p', 'vide-affiche', 'Aucune relance ni recontact prévu dans les 30 prochains jours.'));
+    liste.forEach(function (x) { bientot.appendChild(rangDate(x.quand, x.quoi, x.qui)); });
+    if ((a.nbProchaines || 0) > liste.length) {
+      var b = el('button', null, 'Tout voir');
+      b.type = 'button';
+      b.style.marginTop = '10px';
+      b.style.borderColor = '#FFFFFF';
+      b.style.color = '#FFFFFF';
+      b.addEventListener('click', function () { montrer('avancement'); });
+      bientot.appendChild(b);
+    }
+  }
+
+  // ── Avancement ─────────────────────────────────────────────────
+  function afficherAvancement() {
+    var a = donnees.avancement || { etapes: { tous: {}, parGroupe: {} }, prochaines: [], evenements: [] };
+    var noms = Object.keys(a.etapes.parGroupe || {}).sort();
+    if (filtreGroupe && noms.indexOf(filtreGroupe) === -1) filtreGroupe = '';
+    var filtres = document.getElementById('filtres');
+    filtres.replaceChildren();
+    [''].concat(noms).forEach(function (n) {
+      var b = el('button', null, n || 'Tous les groupes');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', n === filtreGroupe ? 'true' : 'false');
+      b.addEventListener('click', function () { filtreGroupe = n; afficherAvancement(); });
+      filtres.appendChild(b);
+    });
+    var e = filtreGroupe ? (a.etapes.parGroupe[filtreGroupe] || {}) : (a.etapes.tous || {});
+
+    var total = ETAPES.reduce(function (t, x) { return t + (e[x.cle] || 0); }, 0);
+    var barre = document.getElementById('barre');
+    barre.replaceChildren();
+    ETAPES.forEach(function (x) {
+      if (!e[x.cle]) return;
+      var s = el('span');
+      s.style.width = (100 * e[x.cle] / total) + '%';
+      s.style.background = x.couleur;
+      barre.appendChild(s);
+    });
+
+    var frise = document.getElementById('frise');
+    frise.replaceChildren();
+    ETAPES.forEach(function (x) {
+      var c = el('div', 'etape');
+      c.style.borderTopColor = x.couleur;
+      c.appendChild(el('div', 'n', String(e[x.cle] || 0)));
+      c.appendChild(el('div', 'lib', x.lib));
+      c.appendChild(el('div', 'exp', x.exp));
+      frise.appendChild(c);
+    });
+    var cotes = document.getElementById('cotes');
+    cotes.replaceChildren();
+    COTES.forEach(function (x) {
+      var c = el('div', 'cote');
+      var p = el('span', 'pastille');
+      p.style.background = x.couleur;
+      c.appendChild(p);
+      c.appendChild(el('strong', null, String(e[x.cle] || 0)));
+      c.appendChild(el('span', null, x.lib));
+      cotes.appendChild(c);
+    });
+
+    function filtre(liste) { return filtreGroupe ? liste.filter(function (x) { return x.groupe === filtreGroupe; }) : liste; }
+    var prochaines = document.getElementById('prochaines');
+    prochaines.replaceChildren();
+    var lp = filtre(a.prochaines || []);
+    if (!lp.length) prochaines.appendChild(el('p', 'vide-affiche', 'Rien de prévu dans les 30 prochains jours.'));
+    lp.forEach(function (x) { prochaines.appendChild(rangDate(x.quand, x.quoi, x.qui)); });
+    var evenements = document.getElementById('evenements');
+    evenements.replaceChildren();
+    var le = filtre(a.evenements || []);
+    if (!le.length) evenements.appendChild(el('p', 'vide-affiche', 'Aucun événement pour le moment.'));
+    le.forEach(function (x) { evenements.appendChild(rangDate(x.quand, x.quoi, x.qui, x.detail)); });
+  }
+
+  // ── Appels conseillés ──────────────────────────────────────────
+  function afficherAppels(appels) {
+    var zone = document.getElementById('appels');
+    zone.replaceChildren();
+    if (!appels.length) { zone.appendChild(vide('Aucun appel à passer pour le moment.')); return; }
+    appels.forEach(function (a) { zone.appendChild(carteAppel(a)); });
+  }
+
+  function carteAppel(a) {
+    var c = el('article', 'appel');
+    c.appendChild(el('h3', null, a.qui));
+    var num;
+    if (a.telephone) {
+      num = el('a', 'numero');
+      num.href = 'tel:' + a.telephone.replace(/[^\d+]/g, '');
+      num.appendChild(icone('tel'));
+      num.appendChild(el('span', null, a.telephone));
+    } else {
+      num = el('span', 'numero inconnu', 'Numéro à trouver');
+    }
+    c.appendChild(num);
+    c.appendChild(el('div', 'meta', [a.groupe ? 'Groupe : ' + a.groupe : '', a.statut ? 'Statut : ' + a.statut : '', a.email].filter(Boolean).join(' · ')));
+    var raison = el('div', 'raison');
+    raison.appendChild(icone('tel'));
+    raison.appendChild(el('span', null, a.raison));
+    c.appendChild(raison);
+    if (a.historique && a.historique.length) {
+      var d = el('details');
+      d.appendChild(el('summary', null, 'Derniers échanges'));
+      d.appendChild(el('pre', null, a.historique.join('\n')));
+      c.appendChild(d);
+    }
+    var actions = el('div', 'actions');
+    var bFait = el('button', 'principal', 'J’ai appelé');
+    bFait.type = 'button';
+    var bNon = el('button', 'discret', 'Pas besoin');
+    bNon.type = 'button';
+    actions.appendChild(bFait);
+    actions.appendChild(bNon);
+    c.appendChild(actions);
+
+    var form = el('div', 'formulaire');
+    form.hidden = true;
+    form.appendChild(el('label', 'champ', 'Ce qui s’est dit (l’agent s’en servira pour la suite)'));
+    var note = el('textarea');
+    note.style.minHeight = '80px';
+    form.appendChild(note);
+    form.appendChild(el('label', 'champ', 'Où en est ce contact ?'));
+    var choix = el('select');
+    [['', 'Ne change pas'], ['En discussion', 'En discussion'], ['Intéressé', 'Intéressé'], ['Programmé', 'Date programmée'], ['À recontacter', 'À recontacter plus tard'], ['Refus', 'Refus']]
+      .forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; choix.appendChild(op); });
+    form.appendChild(choix);
+    var bOk = el('button', 'principal', 'Enregistrer l’appel');
+    bOk.type = 'button';
+    bOk.style.marginLeft = '10px';
+    form.appendChild(bOk);
+    c.appendChild(form);
+
+    bFait.addEventListener('click', function () { form.hidden = !form.hidden; if (!form.hidden) note.focus(); });
+    bOk.addEventListener('click', function () {
+      action('consoleAppel', [a.id, 'fait', note.value, choix.value], function () { bOk.disabled = true; bFait.disabled = true; bNon.disabled = true; });
+    });
+    bNon.addEventListener('click', function () {
+      if (!window.confirm('Retirer la suggestion d’appel pour ' + a.qui + ' ?')) return;
+      action('consoleAppel', [a.id, 'ignore', '', ''], function () { bFait.disabled = true; bNon.disabled = true; });
+    });
+    return c;
+  }
+
+  // ── File de validation ─────────────────────────────────────────
+  function afficherFile(elements) {
+    var liste = document.getElementById('liste');
+    liste.replaceChildren();
+    if (!elements.length) { liste.appendChild(vide('Rien à valider pour le moment.')); return; }
+    elements.forEach(function (e) { liste.appendChild(carte(e)); });
+  }
+
+  function carte(e) {
+    var actif = estActif(e);
+    var c = el('div', 'carte' + (actif ? '' : ' lecture'));
+    var entete = el('div', 'entete');
+    entete.appendChild(el('span', 'puce', e.type));
+    entete.appendChild(el('span', 'puce ' + classeStatut(e.statut), e.statut));
+    entete.appendChild(el('span', 'dest', e.destinataire || '(sans destinataire)'));
+    if (e.groupe) entete.appendChild(el('span', 'meta', 'Groupe : ' + e.groupe));
+    entete.appendChild(el('span', 'meta', e.creeLe));
+    c.appendChild(entete);
+    if (e.email) c.appendChild(el('div', 'meta', e.email));
+
+    if (e.appel) {
+      var conseil = el('div', 'conseil');
+      conseil.appendChild(icone('tel'));
+      conseil.appendChild(el('span', null, 'L’agent conseille aussi un appel : ' + e.appel.replace(/^\d{2}\/\d{2}\/\d{4} : /, '')));
+      var bVoir = el('button', 'danger', 'Voir l’appel');
+      bVoir.type = 'button';
+      bVoir.addEventListener('click', function () { montrer('appels'); });
+      conseil.appendChild(bVoir);
+      c.appendChild(conseil);
+    }
+
+    if (e.infos) {
+      var infos = el('div', 'infos');
+      infos.appendChild(el('strong', null, 'À compléter avant l’envoi (l’IA n’a rien inventé) :'));
+      e.infos.split('\n').forEach(function (l) { if (l.trim()) infos.appendChild(el('div', null, '• ' + l)); });
+      c.appendChild(infos);
+    }
+
+    c.appendChild(el('label', 'champ', 'Objet'));
+    var objet = el('input');
+    objet.type = 'text';
+    objet.value = e.objet;
+    objet.disabled = !actif || e.type === 'Relance' || e.type === 'Réponse';
+    c.appendChild(objet);
+    if (e.type === 'Relance' || e.type === 'Réponse') c.appendChild(el('div', 'aide', 'Le mail part dans le fil de discussion existant : l’objet ne se modifie pas.'));
+
+    c.appendChild(el('label', 'champ', 'Message'));
+    var corps = el('textarea');
+    corps.value = e.corps;
+    corps.readOnly = !actif;
+    corps.rows = Math.min(30, Math.max(8, e.corps.split('\n').length + 2));
+    c.appendChild(corps);
+    c.appendChild(el('div', 'aide', e.type === 'Newsletter'
+      ? 'La salutation personnalisée, la formule finale, la signature et le pied de désinscription sont ajoutés automatiquement.'
+      : 'La formule finale, la signature et la mention de désinscription sont ajoutées automatiquement.'));
+
+    if (e.rapport) {
+      var dr = el('details');
+      if (e.statut !== 'À valider') dr.open = true;
+      dr.appendChild(el('summary', null, 'Rapport qualité'));
+      dr.appendChild(el('pre', null, e.rapport));
+      c.appendChild(dr);
+    }
+    if (e.contexte) {
+      var dc = el('details');
+      if (e.type === 'Réponse') dc.open = true;
+      dc.appendChild(el('summary', null, e.type === 'Réponse' ? 'Message reçu et analyse' : 'Contexte'));
+      dc.appendChild(el('pre', null, e.contexte));
+      c.appendChild(dc);
+    }
+
+    if (!actif) return c;
+
+    var actions = el('div', 'actions');
+    var bValider = el('button', 'principal', 'Valider et envoyer');
+    bValider.type = 'button';
+    var bRefaire = el('button', 'secondaire', 'Refaire avec une consigne');
+    bRefaire.type = 'button';
+    var bRejeter = el('button', 'danger', 'Rejeter');
+    bRejeter.type = 'button';
+    var retour = el('span', 'retour');
+    retour.setAttribute('role', 'status');
+    actions.appendChild(bValider); actions.appendChild(bRefaire); actions.appendChild(bRejeter); actions.appendChild(retour);
+    c.appendChild(actions);
+
+    var zone = el('div', 'consigne');
+    zone.appendChild(el('label', 'champ', 'Consigne pour la nouvelle version (exemple : « plus court, parle plutôt de la date du 14 mars »)'));
+    var consigne = el('textarea');
+    consigne.style.minHeight = '70px';
+    zone.appendChild(consigne);
+    var bGo = el('button', 'principal', 'Lancer la nouvelle version');
+    bGo.type = 'button';
+    bGo.style.marginTop = '8px';
+    zone.appendChild(bGo);
+    c.appendChild(zone);
+
+    var boutons = [bValider, bRefaire, bRejeter, bGo];
+    function occupe(message) {
+      boutons.forEach(function (b) { b.disabled = true; });
+      retour.className = 'retour';
+      retour.textContent = message;
+    }
+    function libre(message, erreur) {
+      boutons.forEach(function (b) { b.disabled = false; });
+      retour.className = 'retour ' + (erreur ? 'erreur' : 'ok');
+      retour.textContent = message;
+    }
+    function echec(err) { libre(messageErreur(err), true); }
+
+    bValider.addEventListener('click', function () {
+      if (!corps.value.trim()) { libre('Le message est vide.', true); return; }
+      if (e.infos && !window.confirm('Des informations manquaient (encadré jaune). Les avez-vous ajoutées ou vérifiées ?')) return;
+      if (e.statut === 'Bloqué' && !window.confirm('Cet élément a été bloqué par le contrôle qualité. Confirmez-vous l’envoi après votre relecture ?')) return;
+      occupe('Envoi en cours…');
+      serveur('consoleValider', [e.id, objet.value, corps.value], function (msg) { libre(msg, false); setTimeout(charger, 1500); }, echec);
+    });
+    bRefaire.addEventListener('click', function () { zone.classList.toggle('ouverte'); consigne.focus(); });
+    bGo.addEventListener('click', function () {
+      occupe('Nouvelle version en préparation (une à deux minutes)…');
+      serveur('consoleRefaire', [e.id, consigne.value], function (msg) { libre(msg, false); setTimeout(charger, 800); }, echec);
+    });
+    bRejeter.addEventListener('click', function () {
+      var raison = window.prompt('Pourquoi rejeter ce mail ? (facultatif, sert à améliorer l’agent)', '');
+      if (raison === null) return;
+      occupe('Rejet…');
+      serveur('consoleRejeter', [e.id, raison], function (msg) { libre(msg, false); setTimeout(charger, 800); }, echec);
+    });
+    return c;
+  }
+
+  // ── Commandes générales ────────────────────────────────────────
+  VUES.forEach(function (v) { document.getElementById('onglet-' + v).addEventListener('click', function () { montrer(v); }); });
+  document.getElementById('tuile-file').addEventListener('click', function () { montrer('file'); });
+  document.getElementById('tuile-appels').addEventListener('click', function () { montrer('appels'); });
+  document.getElementById('tuile-fiches').addEventListener('click', function () { filtreGroupe = ''; montrer('avancement'); });
+  document.getElementById('btnActualiser').addEventListener('click', charger);
+  document.getElementById('agentActif').addEventListener('change', function () {
+    var b = this;
+    var pause = !b.checked;
+    if (pause && !window.confirm('Mettre l’agent en pause ? Il ne lira plus la boîte et ne préparera ni n’enverra plus rien jusqu’à ce que vous le réactiviez.')) { b.checked = true; return; }
+    action('consolePause', [pause], function () { b.disabled = true; });
+  });
+  document.getElementById('btnCycle').addEventListener('click', function () {
+    var b = this;
+    b.disabled = true;
+    b.textContent = 'Cycle en cours (quelques minutes)…';
+    serveur('consoleCycle', [],
+      function (msg) { b.disabled = false; b.textContent = 'Lancer un cycle maintenant'; toast(msg); charger(); },
+      function (err) { b.disabled = false; b.textContent = 'Lancer un cycle maintenant'; toast(messageErreur(err), true); });
+  });
+  document.getElementById('formConnexion').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var champ = document.getElementById('motDePasse');
+    var bouton = document.getElementById('btnConnexion');
+    var retour = document.getElementById('retourConnexion');
+    if (!champ.value) return;
+    bouton.disabled = true;
+    retour.textContent = '';
+    appeler('consoleConnexion', [champ.value],
+      function (j) {
+        jeton = j;
+        if (!JETON_CLASSEUR) garderJeton(j);
+        champ.value = '';
+        charger();
+      },
+      function (e) {
+        bouton.disabled = false;
+        retour.textContent = e && e.message ? e.message : String(e);
+        champ.select();
+      });
+  });
+  document.getElementById('btnDeconnexion').addEventListener('click', function () {
+    var ancien = jeton;
+    deconnecte('Vous êtes déconnecté.');
+    appeler('consoleDeconnexion', [ancien], function () {}, function () {});
+  });
+  charger();
+</script>
+</body>
+</html>
