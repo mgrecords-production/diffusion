@@ -292,6 +292,7 @@
       <button id="btnCycle" class="principal" type="button">Lancer un cycle maintenant</button>
       <span class="aide" id="aideCycle">Sinon, l’agent tourne tout seul toutes les 15 minutes.</span>
     </div>
+    <p class="aide" id="tempsGoogle"></p>
   </section>
 
   <!-- ── À valider ── -->
@@ -530,6 +531,8 @@
     bandeaux.replaceChildren();
     if (s.configuration.length) bandeaux.appendChild(bandeau('alerte', 'Configuration à compléter', s.configuration));
     if (s.ia.length === 1) bandeaux.appendChild(bandeau('alerte', 'Une seule IA configurée (' + s.ia[0] + ') : ajoutez-en une deuxième pour que la relecture soit faite par une IA différente de la rédaction.'));
+    var t = s.temps || {};
+    if (t.cycles && t.minutes >= t.limite * 0.8) bandeaux.appendChild(bandeau('alerte', 'L’agent a utilisé ' + t.minutes + ' des ' + t.limite + ' minutes que Google lui accorde par jour. À la limite, il s’arrête tout seul et reprend le lendemain. Si cela se répète, réduisez PROSPECTIONS_PAR_JOUR ou HEURES_ACTIVITE dans l’onglet Réglages.'));
     if (s.pauseProspection && !s.pause) bandeaux.appendChild(bandeau('erreur', 'Prospection en pause : aucun groupe n’est en diffusion. Cochez au moins un groupe plus bas.'));
 
     afficherControle(s);
@@ -557,6 +560,10 @@
       : 'Il lit la boîte, prépare les mails et attend votre validation.';
     document.getElementById('btnCycle').disabled = s.pause;
     document.getElementById('aideCycle').textContent = s.pause ? 'Réactivez l’agent pour lancer un cycle.' : 'Sinon, l’agent tourne tout seul toutes les 15 minutes.';
+    var t = s.temps || {};
+    document.getElementById('tempsGoogle').textContent = t.cycles
+      ? 'Temps de travail automatique aujourd’hui : ' + t.total + ' sur ' + t.limite + ' min accordées par Google (' + t.cycles + ' ' + accord(t.cycles, 'cycle', 'cycles') + ', ' + t.moyenne + ' en moyenne' + (t.coupes ? ', ' + t.coupes + ' ' + accord(t.coupes, 'interrompu', 'interrompus') : '') + ').'
+      : '';
 
     var ul = document.getElementById('garanties');
     ul.replaceChildren();
