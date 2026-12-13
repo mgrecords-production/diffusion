@@ -151,7 +151,18 @@
   .raison .icone { color: var(--peche-texte); margin-top: 2px; }
   .numero { grid-row: 1; grid-column: 2; align-self: start; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; background: var(--moutarde); color: var(--prusse); border-radius: 999px; padding: 9px 18px; font-weight: 700; white-space: nowrap; }
   .numero.inconnu { background: var(--lin); color: var(--doux); font-weight: 500; border: 2px dashed var(--ligne); }
-  .appel details, .appel .actions, .appel .formulaire { grid-column: 1 / -1; }
+  .appel details, .appel .actions, .appel .formulaire, .appel .doute { grid-column: 1 / -1; }
+  .champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 14px; }
+  .champs select { width: 100%; }
+  .champs input, .champs select { margin-top: 4px; font-size: 15px; font-weight: 400; min-height: 44px; }
+  nav { scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  .doute { background: var(--moutarde-clair); color: var(--moutarde-texte); border-radius: 14px; padding: 8px 14px; font-size: 13.5px; font-weight: 600; }
+  .recherche { display: flex; gap: 10px; flex-wrap: wrap; }
+  .recherche input { flex: 1; min-width: 200px; }
+  .ligne-date { background: var(--carte); border: 2px solid var(--ligne); border-radius: 16px; padding: 12px 16px; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
+  .ligne-date > div { flex: 1; min-width: 200px; }
+  .ligne-date.annulee { opacity: .65; }
   .formulaire { background: var(--lin); border-radius: 16px; padding: 12px 14px; }
   select { font: inherit; color: var(--prusse); border: 2px solid var(--ligne); border-radius: 14px; padding: 8px 12px; background: #FFFFFF; }
 
@@ -168,8 +179,8 @@
   .dest { font-weight: 700; }
   .meta { color: var(--doux); font-size: 12.5px; }
   label.champ { display: block; font-size: 12.5px; font-weight: 600; color: var(--doux); margin: 12px 0 4px; }
-  input[type=text], input[type=password], textarea { width: 100%; font: inherit; color: var(--prusse); border: 2px solid var(--ligne); border-radius: 14px; padding: 9px 12px; background: #FFFFFF; }
-  input[type=text]:focus, input[type=password]:focus, textarea:focus, select:focus { border-color: var(--bleu); outline: none; }
+  input[type=text], input[type=password], input[type=date], input[type=time], input[type=email], textarea { width: 100%; font: inherit; color: var(--prusse); border: 2px solid var(--ligne); border-radius: 14px; padding: 9px 12px; background: #FFFFFF; }
+  input:focus, textarea:focus, select:focus { border-color: var(--bleu); outline: none; }
   textarea { line-height: 1.55; resize: vertical; min-height: 160px; }
   input:disabled { background: var(--lin); color: var(--doux); }
   .infos { background: var(--moutarde-clair); border-radius: 14px; padding: 10px 14px; margin-top: 10px; font-size: 13.5px; }
@@ -215,6 +226,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></symbol>
   <symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-date" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 14.5l2 2 4-4"/></symbol>
   <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
   <symbol id="i-alerte" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
@@ -249,6 +261,7 @@
   <button id="onglet-accueil" type="button" role="tab" aria-selected="true" aria-controls="vue-accueil">Accueil</button>
   <button id="onglet-file" type="button" role="tab" aria-selected="false" aria-controls="vue-file">À valider<span id="compteur-file" class="compteur" hidden></span></button>
   <button id="onglet-appels" type="button" role="tab" aria-selected="false" aria-controls="vue-appels">Appels<span id="compteur-appels" class="compteur" hidden></span></button>
+  <button id="onglet-dates" type="button" role="tab" aria-selected="false" aria-controls="vue-dates">Dates<span id="compteur-dates" class="compteur" hidden></span></button>
   <button id="onglet-avancement" type="button" role="tab" aria-selected="false" aria-controls="vue-avancement">Avancement</button>
 </nav>
 <main id="application" hidden>
@@ -259,6 +272,7 @@
     <div class="tuiles">
       <button type="button" id="tuile-file" class="tuile moutarde"><svg class="icone"><use href="#i-mail"/></svg><span class="n" id="n-file">0</span><span class="lib" id="l-file">mail à valider</span></button>
       <button type="button" id="tuile-appels" class="tuile peche"><svg class="icone"><use href="#i-tel"/></svg><span class="n" id="n-appels">0</span><span class="lib" id="l-appels">appel conseillé</span></button>
+      <button type="button" id="tuile-dates" class="tuile moutarde"><svg class="icone"><use href="#i-date"/></svg><span class="n" id="n-dates">0</span><span class="lib" id="l-dates">date à confirmer</span></button>
       <button type="button" id="tuile-fiches" class="tuile bleu"><svg class="icone"><use href="#i-crayon"/></svg><span class="n" id="n-fiches">0</span><span class="lib" id="l-fiches">fiche à compléter</span></button>
     </div>
 
@@ -309,6 +323,22 @@
     <div id="appels"><p class="vide">Chargement…</p></div>
   </section>
 
+  <!-- ── Dates ── -->
+  <section id="vue-dates" role="tabpanel" aria-labelledby="onglet-dates" hidden>
+    <h2>Date confirmée ?</h2>
+    <p class="intro">Un organisateur semble d’accord pour une date. Vérifiez, complétez, puis confirmez : c’est votre clic qui l’enregistre et qui permet de préparer le devis.</p>
+    <div id="datesAConfirmer"><p class="vide">Chargement…</p></div>
+    <h2>Ajouter une date</h2>
+    <p class="intro">Pour un accord donné par téléphone, de vive voix ou dans une autre boîte mail.</p>
+    <form id="formRecherche" class="recherche">
+      <input type="text" id="rechercheFiche" aria-label="Chercher un contact" placeholder="Nom, structure, ville ou e-mail" autocomplete="off">
+      <button type="submit" id="btnRecherche">Chercher</button>
+    </form>
+    <div id="resultatsFiches" aria-live="polite"></div>
+    <h2>Dates confirmées</h2>
+    <div id="datesConfirmees"></div>
+  </section>
+
   <!-- ── Avancement ── -->
   <section id="vue-avancement" role="tabpanel" aria-labelledby="onglet-avancement" hidden>
     <h2>Avancement</h2>
@@ -336,7 +366,7 @@
   'use strict';
   // Toutes les données sont insérées avec textContent / value : aucun contenu reçu n’est interprété comme du HTML.
   var STATUTS_ACTIFS = ['À valider', 'À valider ⚠', 'Bloqué', 'Erreur', 'À refaire'];
-  var VUES = ['accueil', 'file', 'appels', 'avancement'];
+  var VUES = ['accueil', 'file', 'appels', 'dates', 'avancement'];
   var ETAPES = [
     { cle: 'prospecter', lib: 'À prospecter', exp: 'pas encore écrit', couleur: '#D8D2C6' },
     { cle: 'contact', lib: 'Premier contact', exp: 'en attente de réponse', couleur: '#F2A945' },
@@ -519,6 +549,10 @@
 
     var aTraiter = d.elements.filter(estActif).length;
     var appels = (d.appels || []).length;
+    var dates = d.dates || { aConfirmer: [], confirmees: [], annulees: [], groupes: [] };
+    var nDates = dates.aConfirmer.length;
+    compteur('compteur-dates', nDates);
+    tuile('dates', nDates, accord(nDates, 'date à confirmer', 'dates à confirmer'));
     var p = (d.suivi && d.suivi.parStatut) || {};
     var fiches = (p['À qualifier'] || 0) + (p['Humain requis'] || 0);
     compteur('compteur-file', aTraiter);
@@ -540,6 +574,7 @@
     afficherSemaine(d, aTraiter);
     afficherFile(d.elements);
     afficherAppels(d.appels || []);
+    afficherDates(dates);
     afficherAvancement();
   }
 
@@ -750,6 +785,166 @@
     le.forEach(function (x) { evenements.appendChild(rangDate(x.quand, x.quoi, x.qui, x.detail)); });
   }
 
+  // ── Dates confirmées ───────────────────────────────────────────
+  function bouton(texte, classe) {
+    var b = el('button', classe, texte);
+    b.type = 'button';
+    return b;
+  }
+
+  // Formulaire commun : accord relevé par l’agent, ou date ajoutée à la main depuis une fiche.
+  function formulaireDate(x, groupes) {
+    var f = el('form', 'formulaire');
+    f.noValidate = true;
+    var champs = el('div', 'champs');
+    function champ(libelle, noeud, valeur) {
+      var l = el('label', 'champ', libelle);
+      noeud.value = valeur || '';
+      l.appendChild(noeud);
+      champs.appendChild(l);
+      return noeud;
+    }
+    function saisie(type) { var i = el('input'); i.type = type; return i; }
+    var choix = el('select');
+    var vide = el('option', null, 'Choisir…');
+    vide.value = '';
+    choix.appendChild(vide);
+    groupes.forEach(function (g) { var o = el('option', null, g); o.value = g; choix.appendChild(o); });
+    var groupe = champ('Groupe', choix, x.groupe);
+    var date = champ('Date', saisie('date'), x.date);
+    if (donnees.dates && donnees.dates.aujourdhui) date.min = donnees.dates.aujourdhui;
+    var heure = champ('Heure (facultatif)', saisie('time'), x.heure);
+    var lieu = champ('Lieu (facultatif)', saisie('text'), x.lieu);
+    var organisateur = champ('Organisateur', saisie('text'), x.organisateur);
+    var ville = champ('Ville', saisie('text'), x.ville);
+    var email = champ('E-mail', saisie('email'), x.email);
+    f.appendChild(champs);
+    var actions = el('div', 'actions');
+    var ok = el('button', 'principal', 'Confirmer la date');
+    ok.type = 'submit';
+    var retour = el('span', 'retour');
+    retour.setAttribute('role', 'status');
+    actions.appendChild(ok);
+    actions.appendChild(retour);
+    f.appendChild(actions);
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var manque = !groupe.value ? 'Choisissez le groupe.' : !date.value ? 'Indiquez la date.' : !organisateur.value.trim() ? 'Indiquez l’organisateur.' : '';
+      if (manque) { retour.className = 'retour erreur'; retour.textContent = manque; return; }
+      if (!window.confirm('Confirmer cette date pour ' + groupe.value + ' ? Elle sera transmise pour préparer le devis, et les mails de prospection en attente pour ce contact seront annulés.')) return;
+      ok.disabled = true;
+      retour.className = 'retour';
+      retour.textContent = 'Enregistrement…';
+      serveur('consoleConfirmerDate', [{
+        contactId: x.contactId, cle: x.cle || '', groupe: groupe.value, date: date.value, heure: heure.value, lieu: lieu.value,
+        organisateur: organisateur.value, ville: ville.value, email: email.value
+      }], function (msg) {
+        document.getElementById('resultatsFiches').replaceChildren();
+        document.getElementById('rechercheFiche').value = '';
+        toast(msg);
+        charger();
+      }, function (e) {
+        ok.disabled = false;
+        retour.className = 'retour erreur';
+        retour.textContent = messageErreur(e);
+      });
+    });
+    return f;
+  }
+
+  function carteFiche(x) {
+    var c = el('article', 'appel');
+    c.appendChild(el('h3', null, x.qui));
+    c.appendChild(el('div', 'meta', [x.ville, x.statut ? 'Statut : ' + x.statut : '', x.email].filter(Boolean).join(' · ')));
+    return c;
+  }
+
+  function carteAccord(x, groupes) {
+    var c = carteFiche(x);
+    var raison = el('div', 'raison');
+    raison.appendChild(icone('date'));
+    raison.appendChild(el('span', null, (x.le ? x.le + ' : ' : '') + (x.resume || 'Accord sur une date.')));
+    c.appendChild(raison);
+    if (x.doute) c.appendChild(el('div', 'doute', x.doute));
+    if (x.extrait) {
+      var d = el('details');
+      d.open = true;
+      d.appendChild(el('summary', null, 'Message reçu'));
+      d.appendChild(el('pre', null, x.extrait));
+      c.appendChild(d);
+    }
+    var f = formulaireDate(x, groupes);
+    var non = bouton('Ce n’est pas un accord', 'discret');
+    non.addEventListener('click', function () {
+      if (!window.confirm('Retirer cette suggestion pour ' + x.qui + ' ? Aucune date ne sera enregistrée.')) return;
+      action('consoleEcarterDate', [x.contactId, x.cle], function () { non.disabled = true; });
+    });
+    f.querySelector('.actions').insertBefore(non, f.querySelector('.retour'));
+    c.appendChild(f);
+    return c;
+  }
+
+  // Fiche trouvée par la recherche (ou appel passé) : le formulaire s’ouvre à la demande.
+  function carteNouvelleDate(x, groupes, ouverte) {
+    var c = carteFiche(x);
+    var f = formulaireDate(x, groupes);
+    f.hidden = !ouverte;
+    if (!ouverte) {
+      var actions = el('div', 'actions');
+      var b = bouton('Créer une piste', 'principal');
+      b.addEventListener('click', function () { f.hidden = !f.hidden; });
+      actions.appendChild(b);
+      c.appendChild(actions);
+    }
+    c.appendChild(f);
+    return c;
+  }
+
+  function ligneDate(p) {
+    var l = el('div', 'ligne-date' + (p.etat === 'annulée' ? ' annulee' : ''));
+    var b = el('div');
+    b.appendChild(el('strong', null, p.quand + (p.heure ? ' à ' + p.heure.replace(':00', ' h').replace(':', ' h ') : '') + ' · ' + p.groupe));
+    b.appendChild(el('div', 'meta', [p.organisateur, p.lieu, p.ville, p.etat === 'annulée' ? 'annulée' : '', p.id].filter(Boolean).join(' · ')));
+    l.appendChild(b);
+    if (p.etat === 'annulée') return l;
+    var non = bouton('Annuler cette date', 'danger');
+    non.addEventListener('click', function () {
+      var raison = window.prompt('Annuler la date du ' + p.quand + ' (' + p.groupe + ') ? Vous pouvez indiquer la raison.', '');
+      if (raison === null) return;
+      action('consoleAnnulerPiste', [p.id, raison], function () { non.disabled = true; });
+    });
+    l.appendChild(non);
+    return l;
+  }
+
+  function afficherDates(d) {
+    var zone = document.getElementById('datesAConfirmer');
+    zone.replaceChildren();
+    if (!d.aConfirmer.length) zone.appendChild(el('p', 'note', 'Aucune date à confirmer pour le moment.'));
+    d.aConfirmer.forEach(function (x) { zone.appendChild(carteAccord(x, d.groupes)); });
+    var liste = document.getElementById('datesConfirmees');
+    liste.replaceChildren();
+    if (!d.confirmees.length) liste.appendChild(el('p', 'note', 'Aucune date confirmée à venir.'));
+    d.confirmees.concat(d.annulees).forEach(function (p) { liste.appendChild(ligneDate(p)); });
+  }
+
+  function chercherFiches(texte, ouvrirSeule) {
+    var zone = document.getElementById('resultatsFiches');
+    var b = document.getElementById('btnRecherche');
+    b.disabled = true;
+    zone.replaceChildren(el('p', 'note', 'Recherche…'));
+    serveur('consoleChercherContacts', [texte], function (r) {
+      b.disabled = false;
+      zone.replaceChildren();
+      if (!r.fiches.length) { zone.appendChild(el('p', 'note', 'Aucune fiche trouvée. Ajoutez d’abord le contact dans l’onglet Contacts du classeur.')); return; }
+      r.fiches.forEach(function (x) { zone.appendChild(carteNouvelleDate(x, donnees.dates.groupes, ouvrirSeule && r.fiches.length === 1)); });
+      if (r.total > r.fiches.length) zone.appendChild(el('p', 'note', r.total + ' fiches correspondent : précisez la recherche pour voir les autres.'));
+    }, function (e) {
+      b.disabled = false;
+      zone.replaceChildren(el('p', 'retour erreur', messageErreur(e)));
+    });
+  }
+
   // ── Appels conseillés ──────────────────────────────────────────
   function afficherAppels(appels) {
     var zone = document.getElementById('appels');
@@ -787,7 +982,16 @@
     bFait.type = 'button';
     var bNon = el('button', 'discret', 'Pas besoin');
     bNon.type = 'button';
+    var bDate = bouton('Une date est fixée', 'secondaire');
+    bDate.addEventListener('click', function () {
+      var recherche = a.email || a.structure || a.qui;
+      document.getElementById('rechercheFiche').value = recherche;
+      montrer('dates');
+      document.getElementById('formRecherche').scrollIntoView();
+      chercherFiches(recherche, true);
+    });
     actions.appendChild(bFait);
+    actions.appendChild(bDate);
     actions.appendChild(bNon);
     c.appendChild(actions);
 
@@ -848,6 +1052,16 @@
       bVoir.addEventListener('click', function () { montrer('appels'); });
       conseil.appendChild(bVoir);
       c.appendChild(conseil);
+    }
+
+    if (e.dateAConfirmer) {
+      var proposee = el('div', 'conseil');
+      proposee.appendChild(icone('date'));
+      proposee.appendChild(el('span', null, 'L’organisateur semble d’accord pour une date.'));
+      var bDates = bouton('Voir la date', 'danger');
+      bDates.addEventListener('click', function () { montrer('dates'); });
+      proposee.appendChild(bDates);
+      c.appendChild(proposee);
     }
 
     if (e.infos) {
@@ -953,6 +1167,11 @@
   VUES.forEach(function (v) { document.getElementById('onglet-' + v).addEventListener('click', function () { montrer(v); }); });
   document.getElementById('tuile-file').addEventListener('click', function () { montrer('file'); });
   document.getElementById('tuile-appels').addEventListener('click', function () { montrer('appels'); });
+  document.getElementById('tuile-dates').addEventListener('click', function () { montrer('dates'); });
+  document.getElementById('formRecherche').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    chercherFiches(document.getElementById('rechercheFiche').value, false);
+  });
   document.getElementById('tuile-fiches').addEventListener('click', function () { filtreGroupe = ''; montrer('avancement'); });
   document.getElementById('btnActualiser').addEventListener('click', charger);
   document.getElementById('agentActif').addEventListener('change', function () {
