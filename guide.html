@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide de Magma Diffusion</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+  /* Charte MGR « Crépuscule », comme la console. */
+  :root {
+    --moutarde: #F2A945; --peche: #E6694F; --bleu: #3A7D9A; --prusse: #1B2436; --lin: #F9F6F0;
+    --ligne: rgba(27, 36, 54, .14); --doux: #565F72; --bleu-texte: #2B6077; --peche-texte: #A4412B;
+    --moutarde-clair: #FCEBD2; --peche-clair: #FBE4DE; --bleu-clair: #E1EDF2;
+    --police-titre: "Darumadrop One", "Trebuchet MS", "Segoe UI", sans-serif;
+    --police-texte: Outfit, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--police-texte); font-size: 16px; line-height: 1.55; background: var(--lin); color: var(--prusse); }
+  header { background: var(--prusse); color: var(--lin); padding: 18px 22px; }
+  header small { display: block; font-size: 11px; letter-spacing: .14em; color: var(--moutarde); font-weight: 600; }
+  header strong { font-family: var(--police-titre); font-weight: 400; font-size: 30px; line-height: 1.1; }
+  header a { color: var(--lin); }
+  main { max-width: 820px; margin: 0 auto; padding: 8px 22px 60px; }
+  h2 { font-family: var(--police-titre); font-weight: 400; font-size: 28px; line-height: 1.15; margin: 40px 0 10px; scroll-margin-top: 12px; }
+  h3 { font-size: 17px; margin: 22px 0 6px; }
+  a { color: var(--bleu-texte); font-weight: 600; }
+  p, li { max-width: 72ch; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  .sommaire { background: #fff; border: 1px solid var(--ligne); border-radius: 14px; padding: 14px 20px; margin-top: 22px; }
+  .sommaire ol { margin: 6px 0 0; columns: 2; column-gap: 28px; }
+  .encadre { border-radius: 12px; padding: 12px 16px; margin: 14px 0; }
+  .encadre.bleu { background: var(--bleu-clair); }
+  .encadre.moutarde { background: var(--moutarde-clair); }
+  .encadre.peche { background: var(--peche-clair); }
+  .encadre p { margin: 4px 0; }
+  .bouton { display: inline-block; border: 1px solid var(--prusse); border-radius: 999px; padding: 0 10px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; background: #fff; font-size: 15px; }
+  th, td { border: 1px solid var(--ligne); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--bleu-clair); }
+  footer { color: var(--doux); font-size: 14px; margin-top: 50px; }
+  @media (max-width: 640px) { .sommaire ol { columns: 1; } h2 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<header>
+  <small>MAGMA GROOVE RECORDS</small>
+  <strong>Guide de Magma Diffusion</strong>
+</header>
+<main>
+
+<nav class="sommaire" aria-label="Sommaire">
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#principe">Le principe</a></li>
+    <li><a href="#ouvrir">Ouvrir la console</a></li>
+    <li><a href="#accueil">Accueil</a></li>
+    <li><a href="#valider">À valider</a></li>
+    <li><a href="#appels">Appels</a></li>
+    <li><a href="#dates">Dates</a></li>
+    <li><a href="#groupes">Groupes</a></li>
+    <li><a href="#avancement">Avancement</a></li>
+    <li><a href="#reponses">Les réponses reçues</a></li>
+    <li><a href="#classeur">Le classeur</a></li>
+    <li><a href="#rodage">Le rodage</a></li>
+    <li><a href="#depannage">En cas de souci</a></li>
+  </ol>
+</nav>
+
+<h2 id="principe">1. Le principe</h2>
+<p>Magma Diffusion est un chargé de diffusion automatisé. Toutes les 15 minutes, de 7 h à 21 h, il lit la boîte de diffusion, prépare les premiers contacts, les relances et les réponses, puis les range dans la console. <strong>Il n’envoie rien de lui-même</strong> : chaque mail attend votre validation.</p>
+<ul>
+  <li>Il écrit avec des IA gratuites. Chaque mail est relu par une seconde IA et par un correcteur.</li>
+  <li>Il ne s’appuie que sur ce qui est écrit dans le classeur (fiches des groupes, accroches des contacts, actus). Il n’invente ni fait, ni lien, ni promesse.</li>
+  <li>Chaque correction que vous faites lui sert de leçon pour les mails suivants.</li>
+</ul>
+<div class="encadre moutarde">
+  <p><strong>Mode test.</strong> Tant que le mode test est actif (badge « MODE TEST » en haut de la console), un mail validé part vers l’adresse de test de l’équipe, jamais vers le contact. Le passage aux vrais envois est une décision de Charles.</p>
+</div>
+
+<h2 id="ouvrir">2. Ouvrir la console</h2>
+<ul>
+  <li><strong>Par le lien de la console</strong>, dans n’importe quel navigateur, avec le mot de passe de l’équipe. Vous restez connecté 30 jours sur cet appareil ; <span class="bouton">Se déconnecter</span> ferme la session.</li>
+  <li><strong>Depuis le classeur « QG diffusion »</strong> : menu <em>Magma Diffusion &gt; Ouvrir la console de validation</em>.</li>
+  <li><span class="bouton">Actualiser</span> recharge les données sans recharger la page.</li>
+</ul>
+<p>Le mot de passe se change dans le classeur : <em>Magma Diffusion &gt; Mot de passe de la console…</em>. Après plusieurs essais ratés, la console se bloque 15 minutes.</p>
+
+<h2 id="accueil">3. Accueil</h2>
+<ul>
+  <li><strong>À vous de jouer</strong> : le nombre de mails à valider, d’appels conseillés, de dates à confirmer et de fiches de groupe à compléter. Un clic sur une tuile ouvre l’onglet correspondant.</li>
+  <li><strong>Agent actif</strong> : l’interrupteur met l’agent en pause. En pause, il ne lit rien, ne prépare rien et n’envoie rien.</li>
+  <li><strong>Les garanties</strong> rappellent ce qui protège les envois : validation humaine, mode test, plafond d’envois par jour et plage horaire.</li>
+  <li><strong>Pour qui l’agent travaille</strong> : cochez les groupes pour lesquels il prospecte en ce moment. Les relances et les réponses continuent pour tous les groupes, même décochés.</li>
+  <li><strong>Cette semaine</strong> : premiers contacts, relances, réponses reçues et envoyées, appels passés. <strong>Bientôt</strong> : les relances et recontacts prévus dans les 30 prochains jours.</li>
+  <li><span class="bouton">Lancer un cycle maintenant</span> fait passer l’agent tout de suite, sans attendre le quart d’heure suivant.</li>
+</ul>
+
+<h2 id="valider">4. À valider</h2>
+<p>Une ou deux fois par jour, ouvrez cet onglet. Pour chaque mail :</p>
+<ol>
+  <li><strong>Lisez-le</strong>, avec le rapport de relecture.</li>
+  <li><strong>Complétez l’encadré jaune</strong> s’il y en a un : ce sont des informations que l’agent n’a pas trouvées et qu’il refuse d’inventer.</li>
+  <li><strong>Corrigez</strong> directement dans le texte si besoin.</li>
+  <li>Puis choisissez :
+    <ul>
+      <li><span class="bouton">Valider et envoyer</span> : le mail part au prochain créneau d’envoi (par défaut du lundi au vendredi, de 9 h à 18 h).</li>
+      <li><span class="bouton">Refaire avec une consigne</span> : l’agent réécrit le mail selon votre consigne (« plus court », « parle plutôt du clip »). S’il manque de temps, il le termine au passage suivant et votre consigne est gardée.</li>
+      <li><span class="bouton">Rejeter</span> : le mail est écarté. Si vous indiquez la raison, elle est proposée comme leçon dans l’onglet Leçons du classeur (inactive tant que vous ne passez pas « Active » à OUI).</li>
+    </ul>
+  </li>
+</ol>
+<p>Le signe « ⚠ » signale un point à vérifier avant de valider. Un mail « Bloqué » ou « Erreur » s’explique dans son rapport : corrigez la fiche concernée, puis utilisez <span class="bouton">Refaire avec une consigne</span>.</p>
+
+<h2 id="appels">5. Appels</h2>
+<p>Quand l’agent pense qu’un coup de fil sera plus efficace qu’un mail, la fiche apparaît ici, avec la raison et les derniers échanges. C’est vous qui appelez. Ensuite :</p>
+<ul>
+  <li><span class="bouton">J’ai appelé</span> : notez ce qui s’est dit et où en est le contact, l’agent en tiendra compte ;</li>
+  <li><span class="bouton">Une date est fixée</span> : ouvre l’onglet Dates sur la fiche de ce contact, pour créer la piste ;</li>
+  <li><span class="bouton">Pas besoin</span> : la suggestion disparaît.</li>
+</ul>
+
+<h2 id="dates">6. Dates</h2>
+<ul>
+  <li><strong>Date confirmée ?</strong> Quand un organisateur accepte une date, sa carte apparaît ici. La date, l’heure et le lieu ne sont préremplis que s’ils figurent dans son message. Vérifiez, complétez, puis <span class="bouton">Confirmer la date</span>.</li>
+  <li><strong>Ajouter une date</strong> : pour un accord donné par téléphone ou ailleurs, cherchez la fiche, puis <span class="bouton">Créer une piste</span>.</li>
+  <li><strong>Dates confirmées</strong> : la liste, avec la possibilité d’annuler une date. Une date annulée reste inscrite, marquée « annulée ». Pour corriger une date, annulez-la puis recréez-la.</li>
+</ul>
+<p>Une date confirmée fait passer la fiche à « Programmé » et annule les mails de prospection en attente pour ce contact. Elle est aussi recopiée dans le classeur « Pistes MGR », que lisent les autres outils de MGR.</p>
+
+<h2 id="groupes">7. Groupes</h2>
+<h3>Ajouter un groupe</h3>
+<ol>
+  <li>Tapez le nom du groupe et collez le lien de son <strong>dossier de diffusion en PDF</strong>, puis <span class="bouton">Lire le dossier</span>.</li>
+  <li>L’agent lit le dossier à son passage suivant (un quart d’heure au plus). Une IA propose chaque champ de la fiche avec les passages du dossier qui le justifient.</li>
+  <li>Chaque passage, chaque nombre, chaque nom et chaque lien est vérifié mot pour mot dans le dossier. Ce qui n’y figure pas est écarté, et vous voyez pourquoi. Ce que le dossier ne dit pas reste vide.</li>
+  <li>Une seconde IA donne son avis au passage d’après. Vous pouvez enregistrer sans l’attendre.</li>
+  <li>Relisez, corrigez, et complétez ce que vous seul savez : conditions financières, « À ne jamais dire », notes internes. Ces informations ne sont jamais écrites dans un mail.</li>
+  <li>Enregistrez : le groupe est créé <strong>en pause</strong>. Il n’entre en diffusion que lorsque vous le cochez sur l’accueil.</li>
+</ol>
+<p>Un dossier fait surtout d’images se lit mal : la fiche reste presque vide, remplissez-la à la main.</p>
+<h3>Vos groupes</h3>
+<ul>
+  <li><span class="bouton">Modifier la fiche</span> : tous les champs se modifient ici, sans passer par le classeur.</li>
+  <li><span class="bouton">Relire le dossier</span> : quand le PDF a changé, seules les différences vous sont proposées. Rien n’est remplacé sans que vous cochiez la case.</li>
+</ul>
+
+<h2 id="avancement">8. Avancement</h2>
+<p>Où en est chaque contact, de « À contacter » à « Programmé », groupe par groupe (filtre en haut), avec les prochaines étapes et les derniers événements.</p>
+
+<h2 id="reponses">9. Les réponses reçues</h2>
+<table>
+  <thead><tr><th>Le contact…</th><th>Ce que fait l’agent</th></tr></thead>
+  <tbody>
+    <tr><td>accepte une date</td><td>Prépare un remerciement qui rappelle la date ; la date vous attend dans l’onglet Dates.</td></tr>
+    <tr><td>est intéressé</td><td>Prépare une réponse précise ; ce qui n’est pas dans le dossier (dates, cachet) vous est signalé.</td></tr>
+    <tr><td>pose une question</td><td>Répond point par point avec les faits disponibles.</td></tr>
+    <tr><td>dit « pas maintenant »</td><td>Remercie sobrement et le recontactera à la date indiquée (sinon dans 5 mois).</td></tr>
+    <tr><td>refuse</td><td>Remercie, sans insister ; mentionne au plus un autre groupe réellement adapté.</td></tr>
+    <tr><td>redirige vers quelqu’un</td><td>Remercie ; crée la fiche de la bonne personne si son adresse figure dans le message.</td></tr>
+    <tr><td>demande à ne plus être contacté</td><td>Confirme brièvement et annule tout envoi en attente.</td></tr>
+    <tr><td>est absent</td><td>Ne répond pas et repousse la relance après son retour.</td></tr>
+    <tr><td>écrit un message délicat</td><td>Prépare une réponse d’attente neutre : à vous de jouer.</td></tr>
+  </tbody>
+</table>
+<p>Dans Gmail, les fils traités reçoivent une étiquette : <em>Magma/Traité</em>, <em>Magma/Humain requis</em> (à traiter vous-même) ou <em>Magma/Ignoré</em>.</p>
+
+<h2 id="classeur">10. Le classeur « QG diffusion »</h2>
+<p>C’est la mémoire de l’agent. La console suffit au quotidien ; le classeur sert à :</p>
+<ul>
+  <li><strong>Contacts</strong> : ajouter des fiches. L’« accroche personnalisée » est obligatoire : un fait vrai et vérifiable sur la personne ou sa structure. Sans accroche, l’agent ne prospecte pas.</li>
+  <li><strong>Exemples</strong> : vos meilleurs mails réels, que l’agent imite.</li>
+  <li><strong>Actus</strong> : les nouvelles des groupes, pour les mails et la newsletter (<em>Magma Diffusion &gt; Préparer la newsletter</em>).</li>
+  <li><strong>Réglages</strong> : signature, plafonds, horaires. À ne modifier qu’en connaissance de cause.</li>
+  <li><strong>Leçons</strong>, <strong>Journal</strong> et <strong>Pistes</strong> : remplis par l’agent. N’effacez aucune ligne de Pistes et n’en renommez aucune colonne : d’autres outils s’appuient dessus.</li>
+</ul>
+
+<h2 id="rodage">11. Le rodage</h2>
+<ol>
+  <li><strong>Première semaine, en mode test</strong> : corrigez les mails dans la console exactement comme s’ils allaient partir. Chaque correction devient une leçon.</li>
+  <li><strong>Deuxième semaine, la répétition</strong> : deux ou trois membres de l’équipe reçoivent les vrais mails et répondent comme le ferait un programmateur (intéressé, refus, « pas avant septembre », « STOP »…).</li>
+  <li><strong>Passage en production</strong>, décidé par Charles, quand au moins 80 % d’une vingtaine de mails sont validés sans retouche. Les envois montent progressivement : 15 par jour les deux premières semaines, puis 30, puis 50.</li>
+</ol>
+
+<h2 id="depannage">12. En cas de souci</h2>
+<table>
+  <thead><tr><th>Ce que vous voyez</th><th>Ce qu’il faut faire</th></tr></thead>
+  <tbody>
+    <tr><td>Rien de nouveau depuis un moment</td><td>Vérifiez que l’agent est actif (accueil). Il ne tourne que de 7 h à 21 h. Sinon, <span class="bouton">Lancer un cycle maintenant</span>.</td></tr>
+    <tr><td>« Aucune IA disponible »</td><td>Les offres gratuites sont parfois saturées : l’agent réessaie seul aux passages suivants.</td></tr>
+    <tr><td>Un mail « Erreur » ou « Bloqué »</td><td>Lisez la raison dans son rapport, corrigez la fiche concernée, puis <span class="bouton">Refaire avec une consigne</span>.</td></tr>
+    <tr><td>Un mail reste « À refaire »</td><td>L’agent le reprend à chaque passage ; les IA gratuites sont parfois lentes. S’il y est encore le lendemain, prévenez Charles.</td></tr>
+    <tr><td>La console ne s’ouvre pas</td><td>Ouvrez le lien dans une fenêtre de navigation privée. Mot de passe oublié : demandez-le à Charles, qui peut le changer depuis le classeur.</td></tr>
+    <tr><td>Le menu « Magma Diffusion » manque dans le classeur</td><td>Rechargez la page du classeur.</td></tr>
+  </tbody>
+</table>
+
+<footer>Magma Groove Records · guide de l’agent de diffusion. <a href="./">Retour à la console</a></footer>
+</main>
+</body>
+</html>

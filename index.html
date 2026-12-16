@@ -48,6 +48,8 @@
   .badge.pause { background: var(--lin); color: var(--prusse); }
   .espace { flex: 1; }
   header button { border-color: rgba(249, 246, 240, .55); color: var(--lin); padding: 6px 16px; }
+  header a.guide { border: 2px solid rgba(249, 246, 240, .55); border-radius: 999px; color: var(--lin); padding: 6px 16px; text-decoration: none; font-weight: 600; font-size: 14px; }
+  header a.guide:hover, header a.guide:focus-visible { background: rgba(249, 246, 240, .12); }
 
   nav { position: sticky; top: 0; z-index: 5; background: var(--lin); border-bottom: 1px solid var(--ligne); display: flex; gap: 4px; padding: 10px 22px; overflow-x: auto; }
   nav button { border: none; padding: 8px 16px; white-space: nowrap; }
@@ -249,6 +251,7 @@
   <span id="mode" class="badge" hidden></span>
   <span id="badgePause" class="badge pause" hidden>EN PAUSE</span>
   <span class="espace"></span>
+  <a id="lienGuide" class="guide" href="https://mgrecords-production.github.io/diffusion/guide.html" target="_blank" rel="noopener">Guide</a>
   <button id="btnActualiser" type="button" hidden>Actualiser</button>
   <button id="btnDeconnexion" type="button" hidden>Se déconnecter</button>
 </header>
