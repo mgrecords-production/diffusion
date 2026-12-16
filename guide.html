@@ -10,197 +10,564 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Outfit:wght@400;500;600;700&display=swap">
 <style>
-  /* Charte MGR « Crépuscule », comme la console. */
+  /* Charte MGR « Crépuscule », comme la console : moutarde, pêche, bleu, bleu de Prusse et lin. */
   :root {
     --moutarde: #F2A945; --peche: #E6694F; --bleu: #3A7D9A; --prusse: #1B2436; --lin: #F9F6F0;
-    --ligne: rgba(27, 36, 54, .14); --doux: #565F72; --bleu-texte: #2B6077; --peche-texte: #A4412B;
-    --moutarde-clair: #FCEBD2; --peche-clair: #FBE4DE; --bleu-clair: #E1EDF2;
+    --carte: #FFFFFF; --ligne: rgba(27, 36, 54, .14); --doux: #565F72;
+    --bleu-texte: #2B6077; --peche-texte: #A4412B; --moutarde-texte: #774C0D;
+    --moutarde-clair: #FCEBD2; --peche-clair: #FBE4DE; --bleu-clair: #E1EDF2; --gris-etape: #D8D2C6;
     --police-titre: "Darumadrop One", "Trebuchet MS", "Segoe UI", sans-serif;
     --police-texte: Outfit, "Segoe UI", system-ui, -apple-system, sans-serif;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; font-family: var(--police-texte); font-size: 16px; line-height: 1.55; background: var(--lin); color: var(--prusse); }
-  header { background: var(--prusse); color: var(--lin); padding: 18px 22px; }
-  header small { display: block; font-size: 11px; letter-spacing: .14em; color: var(--moutarde); font-weight: 600; }
-  header strong { font-family: var(--police-titre); font-weight: 400; font-size: 30px; line-height: 1.1; }
-  header a { color: var(--lin); }
-  main { max-width: 820px; margin: 0 auto; padding: 8px 22px 60px; }
-  h2 { font-family: var(--police-titre); font-weight: 400; font-size: 28px; line-height: 1.15; margin: 40px 0 10px; scroll-margin-top: 12px; }
-  h3 { font-size: 17px; margin: 22px 0 6px; }
+  body { margin: 0; font-family: var(--police-texte); font-size: 16px; line-height: 1.5; background: var(--lin); color: var(--prusse); }
+  h1, h2, h3 { font-family: var(--police-titre); font-weight: 400; line-height: 1.1; margin: 0; }
   a { color: var(--bleu-texte); font-weight: 600; }
-  p, li { max-width: 72ch; }
-  ul, ol { padding-left: 22px; }
-  li { margin: 4px 0; }
-  .sommaire { background: #fff; border: 1px solid var(--ligne); border-radius: 14px; padding: 14px 20px; margin-top: 22px; }
-  .sommaire ol { margin: 6px 0 0; columns: 2; column-gap: 28px; }
-  .encadre { border-radius: 12px; padding: 12px 16px; margin: 14px 0; }
-  .encadre.bleu { background: var(--bleu-clair); }
-  .encadre.moutarde { background: var(--moutarde-clair); }
-  .encadre.peche { background: var(--peche-clair); }
-  .encadre p { margin: 4px 0; }
-  .bouton { display: inline-block; border: 1px solid var(--prusse); border-radius: 999px; padding: 0 10px; font-size: 14px; font-weight: 600; white-space: nowrap; }
-  table { border-collapse: collapse; width: 100%; margin: 10px 0; background: #fff; font-size: 15px; }
-  th, td { border: 1px solid var(--ligne); padding: 7px 10px; text-align: left; vertical-align: top; }
-  th { background: var(--bleu-clair); }
-  footer { color: var(--doux); font-size: 14px; margin-top: 50px; }
-  @media (max-width: 640px) { .sommaire ol { columns: 1; } h2 { font-size: 24px; } }
+  p { margin: 0 0 10px; }
+  button { font: inherit; font-weight: 600; cursor: pointer; border-radius: 999px; padding: 8px 18px; border: 2px solid var(--prusse); background: transparent; color: var(--prusse); }
+  button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+  .icone { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* En-tête, comme la console */
+  header { background: var(--prusse); color: var(--lin); padding: 14px 22px; display: flex; align-items: center; gap: 12px; }
+  header .logo { width: 34px; height: 44px; }
+  .marque small { display: block; font-family: var(--police-titre); font-size: 10px; letter-spacing: .18em; color: var(--moutarde); }
+  .marque strong { font-family: var(--police-titre); font-weight: 400; font-size: 24px; line-height: 1; }
+  .espace { flex: 1; }
+  header a.console { color: var(--lin); border: 2px solid rgba(249, 246, 240, .55); border-radius: 999px; padding: 6px 16px; text-decoration: none; font-size: 14px; }
+  .progression { position: fixed; top: 0; left: 0; height: 5px; width: 0; background: var(--moutarde); z-index: 20; }
+
+  /* Sommaire collant */
+  nav.chapitres { position: sticky; top: 0; z-index: 10; background: var(--lin); border-bottom: 1px solid var(--ligne); display: flex; gap: 4px; padding: 10px 22px; overflow-x: auto; }
+  nav.chapitres a { text-decoration: none; color: var(--prusse); white-space: nowrap; padding: 7px 14px; border-radius: 999px; font-size: 14px; }
+  nav.chapitres a.actif { background: var(--prusse); color: var(--lin); }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 0 22px 70px; }
+  section { padding-top: 54px; scroll-margin-top: 50px; }
+  .surtitre { font-family: var(--police-titre); letter-spacing: .18em; font-size: 12px; color: var(--peche-texte); display: block; margin-bottom: 6px; }
+  section > h2 { font-size: 36px; margin-bottom: 8px; }
+  .chapo { font-size: 18px; color: var(--doux); max-width: 62ch; margin-bottom: 22px; }
+
+  /* Ouverture */
+  .ouverture { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: center; padding-top: 40px; }
+  .ouverture h1 { font-size: 54px; }
+  .ouverture h1 span { color: var(--peche); }
+  .ouverture .chapo { margin-top: 14px; }
+  .soleil { width: 100%; max-width: 300px; justify-self: center; animation: tourne 60s linear infinite; }
+  @keyframes tourne { to { transform: rotate(360deg); } }
+  .tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
+  .tuile { border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 0 rgba(27, 36, 54, .12); }
+  .tuile strong { font-family: var(--police-titre); font-weight: 400; font-size: 24px; line-height: 1.1; }
+  .tuile span { font-size: 14.5px; }
+  .tuile .icone { width: 30px; height: 30px; }
+  .moutarde { background: var(--moutarde); color: var(--prusse); }
+  .peche { background: var(--peche); color: var(--prusse); }
+  .bleu { background: var(--bleu); color: #FFFFFF; }
+
+  /* Cartes génériques */
+  .carte { background: var(--carte); border: 2px solid var(--ligne); border-radius: 24px; padding: 20px 22px; }
+  .pastille { display: inline-block; border-radius: 999px; padding: 2px 12px; font-size: 13px; font-weight: 600; }
+  .p-moutarde { background: var(--moutarde-clair); color: var(--moutarde-texte); }
+  .p-peche { background: var(--peche-clair); color: var(--peche-texte); }
+  .p-bleu { background: var(--bleu-clair); color: var(--bleu-texte); }
+
+  /* Le cycle de l’agent */
+  .etapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .etape { text-align: left; background: var(--carte); border: none; border-radius: 20px; padding: 14px 16px; border-top: 8px solid var(--gris-etape); display: flex; flex-direction: column; gap: 6px; min-height: 120px; transition: transform .12s; }
+  .etape:hover { transform: translateY(-2px); }
+  .etape .num { font-family: var(--police-titre); font-size: 34px; line-height: 1; color: var(--doux); }
+  .etape[aria-selected="true"] { border-top-color: var(--peche); box-shadow: 0 6px 0 var(--peche); }
+  .etape[aria-selected="true"] .num { color: var(--peche); }
+  .detail-etape { margin-top: 16px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  .detail-etape .grande-icone { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; }
+  .detail-etape .grande-icone .icone { width: 34px; height: 34px; }
+  .detail-etape h3 { font-size: 26px; margin-bottom: 6px; }
+  .detail-etape ul { margin: 6px 0 0; padding-left: 20px; }
+  .suite { display: flex; gap: 8px; margin-top: 14px; }
+
+  /* Visite de la console */
+  .fenetre { border-radius: 24px; overflow: hidden; border: 2px solid var(--prusse); background: var(--lin); box-shadow: 0 10px 0 rgba(27, 36, 54, .12); }
+  .fenetre .barre-titre { background: var(--prusse); color: var(--lin); padding: 10px 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .fenetre .barre-titre .badge { white-space: nowrap; background: var(--moutarde); color: var(--prusse); border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 11px; letter-spacing: .06em; }
+  .onglets { display: flex; gap: 4px; padding: 8px 12px; overflow-x: auto; border-bottom: 1px solid var(--ligne); }
+  .onglets button { border: none; padding: 7px 14px; white-space: nowrap; font-size: 14px; }
+  .onglets button[aria-selected="true"] { background: var(--prusse); color: var(--lin); }
+  .ecran { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; padding: 20px; min-height: 300px; }
+  .maquette { background: var(--carte); border-radius: 18px; padding: 16px; border: 2px solid var(--ligne); font-size: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .maquette .mini-tuiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .maquette .mini-tuile { border-radius: 14px; padding: 10px 12px; font-weight: 600; font-size: 13px; }
+  .maquette .mini-tuile b { display: block; font-family: var(--police-titre); font-weight: 400; font-size: 28px; line-height: 1; }
+  .maquette .ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--lin); }
+  .maquette .faux-bouton { border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 700; border: 2px solid var(--prusse); white-space: nowrap; }
+  .maquette .faux-bouton.plein { background: var(--moutarde); border-color: var(--moutarde); }
+  .maquette .barre-avancement { display: flex; height: 14px; border-radius: 999px; overflow: hidden; }
+  .explication h3 { font-size: 28px; margin-bottom: 8px; }
+  .explication ul { padding-left: 20px; margin: 8px 0 0; }
+  .explication li { margin: 5px 0; }
+
+  /* Un mail à valider */
+  .mail-zone { display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px; align-items: start; }
+  .mail { background: var(--carte); border-radius: 22px; border: 2px solid var(--ligne); padding: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; }
+  .zone { position: relative; border-radius: 14px; padding: 10px 12px; border: 2px dashed transparent; transition: border-color .15s, background .15s; }
+  .zone.allumee { border-color: var(--peche); background: var(--peche-clair); }
+  .repere { position: absolute; top: -12px; right: -10px; width: 30px; height: 30px; border-radius: 50%; padding: 0; border: none; background: var(--peche); color: var(--prusse); font-family: var(--police-titre); font-size: 18px; box-shadow: 0 3px 0 rgba(27, 36, 54, .2); animation: pouls 2.4s ease-in-out infinite; }
+  @keyframes pouls { 50% { transform: scale(1.12); } }
+  .zone .entete { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .encadre-jaune { background: var(--moutarde-clair); border-radius: 12px; padding: 8px 12px; color: var(--moutarde-texte); }
+  .boutons-mail { display: flex; flex-wrap: wrap; gap: 8px; }
+  .boutons-mail .faux { border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 13.5px; border: 2px solid var(--prusse); }
+  .boutons-mail .faux.plein { background: var(--moutarde); border-color: var(--moutarde); }
+  .boutons-mail .faux.danger { border-color: var(--peche-texte); color: var(--peche-texte); }
+  .bulle { position: sticky; top: 70px; }
+  .bulle .num { font-family: var(--police-titre); font-size: 44px; color: var(--peche); line-height: 1; }
+  .bulle h3 { font-size: 26px; margin: 4px 0 8px; }
+
+  /* Les réponses reçues */
+  .choix { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .choix button { background: var(--carte); border-color: var(--ligne); }
+  .choix button[aria-pressed="true"] { background: var(--prusse); border-color: var(--prusse); color: var(--lin); }
+  .reaction { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .reaction .affiche { border-radius: 26px; padding: 20px 22px; min-height: 150px; }
+  .affiche small { font-family: var(--police-titre); letter-spacing: .18em; font-size: 12px; display: block; margin-bottom: 6px; }
+  .affiche h3 { font-size: 26px; margin-bottom: 6px; }
+  .affiche.bleu h3 { color: var(--prusse); }
+
+  /* Ajouter un groupe */
+  .trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .trois .carte .num { font-family: var(--police-titre); font-size: 40px; color: var(--moutarde); line-height: 1; }
+  .trois .carte h3 { font-size: 23px; margin: 6px 0; }
+  .verif { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .champ-demo { border-radius: 18px; padding: 14px 16px; background: var(--carte); border: 2px solid var(--ligne); }
+  .champ-demo .etiquette { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--doux); }
+  .champ-demo .valeur { font-weight: 600; margin: 4px 0; }
+  .champ-demo .source { font-size: 13.5px; color: var(--doux); border-left: 3px solid var(--bleu); padding-left: 8px; margin: 6px 0; }
+  .champ-demo .verdict { display: none; margin-top: 8px; font-weight: 700; }
+  .verif.revele .champ-demo .verdict { display: flex; gap: 6px; align-items: center; }
+  .verif.revele .champ-demo.ok { border-color: var(--bleu); }
+  .verif.revele .champ-demo.ko { border-color: var(--peche); background: var(--peche-clair); }
+  .champ-demo.ok .verdict { color: var(--bleu-texte); }
+  .champ-demo.ko .verdict { color: var(--peche-texte); }
+
+  /* Rodage */
+  .rodage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .rodage .affiche { border-radius: 26px; padding: 20px 22px; }
+  .rodage .affiche p { font-size: 14.5px; }
+  .jauge { margin-top: 18px; }
+  .jauge .piste { position: relative; height: 22px; border-radius: 999px; background: var(--carte); border: 2px solid var(--ligne); overflow: hidden; }
+  .jauge .rempli { height: 100%; width: 0; background: linear-gradient(90deg, var(--moutarde), var(--peche)); transition: width .3s; }
+  .jauge .seuil { position: absolute; top: -4px; bottom: -4px; left: 80%; border-left: 3px dashed var(--prusse); }
+  .jauge label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .jauge input { width: 100%; margin-top: 10px; accent-color: var(--peche); }
+  .jauge .verdict-jauge { margin-top: 6px; font-weight: 600; }
+
+  /* Un souci ? */
+  .recherche { width: 100%; font: inherit; padding: 12px 18px; border-radius: 999px; border: 2px solid var(--ligne); background: var(--carte); margin-bottom: 14px; }
+  details { background: var(--carte); border: 2px solid var(--ligne); border-radius: 18px; padding: 0 18px; margin-bottom: 10px; }
+  details[open] { border-color: var(--bleu); }
+  summary { cursor: pointer; font-weight: 700; padding: 14px 0; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-family: var(--police-titre); font-size: 22px; line-height: 1; color: var(--peche); }
+  details[open] summary::after { content: "−"; }
+  details p { padding-bottom: 14px; margin: 0; }
+  .aucun { color: var(--doux); }
+
+  footer { margin-top: 60px; background: var(--prusse); color: var(--lin); border-radius: 26px; padding: 26px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+  footer h2 { font-size: 30px; color: var(--moutarde); }
+  footer a { background: var(--moutarde); color: var(--prusse); text-decoration: none; border-radius: 999px; padding: 10px 22px; }
+
+  @media (max-width: 820px) {
+    .ouverture, .ecran, .mail-zone, .reaction, .verif, .detail-etape { grid-template-columns: 1fr; }
+    .soleil { max-width: 160px; order: -1; }
+    .ouverture h1 { font-size: 40px; }
+    .tuiles, .etapes, .trois, .rodage { grid-template-columns: 1fr 1fr; }
+    .bulle { position: static; }
+    .boutons-titre { display: none; }
+  }
+  @media (max-width: 520px) {
+    .tuiles, .etapes, .trois, .rodage { grid-template-columns: 1fr; }
+    section > h2 { font-size: 30px; }
+    header, nav.chapitres, main { padding-left: 14px; padding-right: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .soleil, .repere { animation: none; }
+    .etape, .jauge .rempli, .zone { transition: none; }
+  }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-date" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 14.5l2 2 4-4"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+</svg>
+<div class="progression" id="progression" aria-hidden="true"></div>
 <header>
-  <small>MAGMA GROOVE RECORDS</small>
-  <strong>Guide de Magma Diffusion</strong>
+  <svg class="logo" viewBox="434 345 372 477" aria-hidden="true" focusable="false">
+    <path fill="#F2A945" transform="matrix(1.069641,0,0,1,-970.665504,-956.235044)" d="M1442.729,1361.693C1440.202,1349.319 1324.452,1364.557 1323.352,1346.287C1322.289,1328.621 1419.208,1310.478 1487.179,1312C1585.077,1314.192 1651.44,1331.62 1651.007,1344.287C1650.415,1361.569 1533.222,1349.319 1531.63,1361.693C1530.439,1370.942 1626.224,1386.081 1626.19,1404.054C1626.177,1411.059 1536.202,1401.168 1536.349,1406.463C1536.551,1413.739 1606.581,1431.477 1606.765,1446.208C1606.886,1455.887 1535.337,1445.204 1533.921,1449.821C1531.721,1456.991 1590.746,1475.393 1586.126,1487.157C1584.509,1491.273 1487.179,1488.361 1487.179,1488.361C1487.179,1488.361 1389.85,1491.273 1388.233,1487.157C1383.613,1475.393 1442.638,1456.991 1440.438,1449.821C1439.022,1445.204 1368.625,1455.825 1367.594,1446.208C1365.909,1430.477 1437.84,1416.738 1438.01,1406.463C1438.114,1400.166 1348.182,1409.059 1348.169,1404.054C1348.122,1385.081 1440.326,1373.693 1442.729,1361.693Z"/>
+    <path fill="#F2A945" transform="translate(-661.989493,211.377728)" d="M1360.349,341.96C1368.897,340.236 1377.426,344.998 1380.443,353.179C1397.854,405.948 1456.715,584.698 1456.715,584.698C1457.9,588.297 1457.287,592.246 1455.066,595.316C1452.845,598.385 1449.286,600.203 1445.497,600.203L1118.647,600.203C1114.858,600.203 1111.299,598.385 1109.078,595.316C1106.857,592.246 1106.243,588.297 1107.428,584.698C1107.428,584.698 1167.163,404.022 1184.734,350.877C1187.475,342.589 1195.844,337.532 1204.456,338.962C1225.483,342.528 1264.136,348.398 1289.703,348.398C1315.942,348.399 1340.299,345.736 1360.349,341.96Z"/>
+    <g transform="matrix(0.720183,0,0,1.136403,258.197659,120.566633)"><path fill="#F9F6F0" d="M381.351,583.643C354.32,580.494 335,572.211 335,562.5C335,552.475 355.589,543.972 383.997,541.068C397.5,539.8 412.8,539.8 426.226,540.99C455.035,543.818 476,552.384 476,562.5C476,572.201 456.72,580.477 429.732,583.634C415.9,585.1 396.2,585.1 381.351,583.643Z"/><path fill="#F2A945" d="M383.997,533L383.997,541.068C384.674,542.686 384.522,544.671 382.259,546.856C381.783,547.316 381.214,547.784 380.539,548.26C376.17,552.14 373.547,557.099 373.547,562.501C373.547,567.284 375.603,571.719 379.107,575.366C380.114,576.415 381.242,577.399 382.474,578.306C383.518,579.82 383.829,581.742 381.351,583.643L381.351,592L429.732,592L429.732,583.634C424.743,582.296 426.96,578.57 428.864,576.344C429.7,575.367 430.476,574.679 430.554,574.61C433.633,571.113 435.418,566.958 435.418,562.501C435.418,557.501 433.17,552.879 429.37,549.142C426.755,545.358 426.07,542.758 426.226,540.99L426.226,533Z"/></g>
+    <g transform="matrix(0.720183,0,0,1.136403,405.689837,120.566633)"><path fill="#F9F6F0" d="M381.351,583.643C354.32,580.494 335,572.211 335,562.5C335,552.475 355.589,543.972 383.997,541.068C397.5,539.8 412.8,539.8 426.226,540.99C455.035,543.818 476,552.384 476,562.5C476,572.201 456.72,580.477 429.732,583.634C415.9,585.1 396.2,585.1 381.351,583.643Z"/><path fill="#F2A945" d="M383.997,533L383.997,541.068C384.674,542.686 384.522,544.671 382.259,546.856C381.783,547.316 381.214,547.784 380.539,548.26C376.17,552.14 373.547,557.099 373.547,562.501C373.547,567.284 375.603,571.719 379.107,575.366C380.114,576.415 381.242,577.399 382.474,578.306C383.518,579.82 383.829,581.742 381.351,583.643L381.351,592L429.732,592L429.732,583.634C424.743,582.296 426.96,578.57 428.864,576.344C429.7,575.367 430.476,574.679 430.554,574.61C433.633,571.113 435.418,566.958 435.418,562.501C435.418,557.501 433.17,552.879 429.37,549.142C426.755,545.358 426.07,542.758 426.226,540.99L426.226,533Z"/></g>
+  </svg>
+  <div class="marque"><small>MAGMA GROOVE RECORDS</small><strong>Diffusion</strong></div>
+  <span class="espace"></span>
+  <a class="console" href="./">Ouvrir la console</a>
 </header>
-<main>
-
-<nav class="sommaire" aria-label="Sommaire">
-  <strong>Sommaire</strong>
-  <ol>
-    <li><a href="#principe">Le principe</a></li>
-    <li><a href="#ouvrir">Ouvrir la console</a></li>
-    <li><a href="#accueil">Accueil</a></li>
-    <li><a href="#valider">À valider</a></li>
-    <li><a href="#appels">Appels</a></li>
-    <li><a href="#dates">Dates</a></li>
-    <li><a href="#groupes">Groupes</a></li>
-    <li><a href="#avancement">Avancement</a></li>
-    <li><a href="#reponses">Les réponses reçues</a></li>
-    <li><a href="#classeur">Le classeur</a></li>
-    <li><a href="#rodage">Le rodage</a></li>
-    <li><a href="#depannage">En cas de souci</a></li>
-  </ol>
+<nav class="chapitres" aria-label="Chapitres">
+  <a href="#principe">Le principe</a>
+  <a href="#visite">La console</a>
+  <a href="#mail">Valider un mail</a>
+  <a href="#reponses">Les réponses</a>
+  <a href="#groupes">Les groupes</a>
+  <a href="#rodage">Le rodage</a>
+  <a href="#souci">Un souci ?</a>
 </nav>
 
-<h2 id="principe">1. Le principe</h2>
-<p>Magma Diffusion est un chargé de diffusion automatisé. Toutes les 15 minutes, de 7 h à 21 h, il lit la boîte de diffusion, prépare les premiers contacts, les relances et les réponses, puis les range dans la console. <strong>Il n’envoie rien de lui-même</strong> : chaque mail attend votre validation.</p>
-<ul>
-  <li>Il écrit avec des IA gratuites. Chaque mail est relu par une seconde IA et par un correcteur.</li>
-  <li>Il ne s’appuie que sur ce qui est écrit dans le classeur (fiches des groupes, accroches des contacts, actus). Il n’invente ni fait, ni lien, ni promesse.</li>
-  <li>Chaque correction que vous faites lui sert de leçon pour les mails suivants.</li>
-</ul>
-<div class="encadre moutarde">
-  <p><strong>Mode test.</strong> Tant que le mode test est actif (badge « MODE TEST » en haut de la console), un mail validé part vers l’adresse de test de l’équipe, jamais vers le contact. Le passage aux vrais envois est une décision de Charles.</p>
-</div>
+<main>
+  <!-- Ouverture -->
+  <div class="ouverture">
+    <div>
+      <span class="surtitre">LE GUIDE · 5 MINUTES</span>
+      <h1>Votre chargé de diffusion <span>travaille</span>. Vous, vous décidez.</h1>
+      <p class="chapo">Toutes les 15 minutes, de 7 h à 21 h, l’agent lit la boîte de diffusion, prépare les mails et les range dans la console. Il n’envoie rien sans vous. Cliquez, explorez : tout est là.</p>
+    </div>
+    <svg class="soleil" viewBox="0 0 120 120" aria-hidden="true"><g fill="#E6694F"><rect x="56" y="4" width="8" height="24" rx="4"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(45 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(90 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(135 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(180 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(225 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(270 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(315 60 60)"/></g><circle cx="60" cy="60" r="27" fill="#F2A945"/></svg>
+  </div>
+  <div class="tuiles">
+    <div class="tuile moutarde"><svg class="icone"><use href="#i-ok"/></svg><strong>Rien ne part sans vous</strong><span>Chaque mail attend votre clic dans « À valider ».</span></div>
+    <div class="tuile peche"><svg class="icone"><use href="#i-alerte"/></svg><strong>Il n’invente rien</strong><span>Seulement ce qui est écrit dans le classeur : fiches, accroches, actus.</span></div>
+    <div class="tuile bleu"><svg class="icone"><use href="#i-crayon"/></svg><strong>Il apprend de vous</strong><span>Chaque correction lui sert de leçon pour les mails suivants.</span></div>
+  </div>
 
-<h2 id="ouvrir">2. Ouvrir la console</h2>
-<ul>
-  <li><strong>Par le lien de la console</strong>, dans n’importe quel navigateur, avec le mot de passe de l’équipe. Vous restez connecté 30 jours sur cet appareil ; <span class="bouton">Se déconnecter</span> ferme la session.</li>
-  <li><strong>Depuis le classeur « QG diffusion »</strong> : menu <em>Magma Diffusion &gt; Ouvrir la console de validation</em>.</li>
-  <li><span class="bouton">Actualiser</span> recharge les données sans recharger la page.</li>
-</ul>
-<p>Le mot de passe se change dans le classeur : <em>Magma Diffusion &gt; Mot de passe de la console…</em>. Après plusieurs essais ratés, la console se bloque 15 minutes.</p>
+  <!-- Le principe -->
+  <section id="principe">
+    <span class="surtitre">LE PRINCIPE</span>
+    <h2>Un quart d’heure dans la vie de l’agent</h2>
+    <p class="chapo">Cliquez sur chaque étape.</p>
+    <div class="etapes" role="tablist" aria-label="Étapes du cycle">
+      <button class="etape" role="tab" aria-selected="true" aria-controls="detailEtape" data-etape="0"><span class="num">1</span>Il lit la boîte</button>
+      <button class="etape" role="tab" aria-selected="false" aria-controls="detailEtape" data-etape="1"><span class="num">2</span>Il prépare les mails</button>
+      <button class="etape" role="tab" aria-selected="false" aria-controls="detailEtape" data-etape="2"><span class="num">3</span>Vous validez</button>
+      <button class="etape" role="tab" aria-selected="false" aria-controls="detailEtape" data-etape="3"><span class="num">4</span>Il envoie et relance</button>
+    </div>
+    <div class="carte detail-etape" id="detailEtape" role="tabpanel" aria-live="polite"></div>
+    <div class="suite">
+      <button type="button" id="etapePrec">← Précédente</button>
+      <button type="button" id="etapeSuiv" style="background:var(--moutarde);border-color:var(--moutarde)">Suivante →</button>
+    </div>
+  </section>
 
-<h2 id="accueil">3. Accueil</h2>
-<ul>
-  <li><strong>À vous de jouer</strong> : le nombre de mails à valider, d’appels conseillés, de dates à confirmer et de fiches de groupe à compléter. Un clic sur une tuile ouvre l’onglet correspondant.</li>
-  <li><strong>Agent actif</strong> : l’interrupteur met l’agent en pause. En pause, il ne lit rien, ne prépare rien et n’envoie rien.</li>
-  <li><strong>Les garanties</strong> rappellent ce qui protège les envois : validation humaine, mode test, plafond d’envois par jour et plage horaire.</li>
-  <li><strong>Pour qui l’agent travaille</strong> : cochez les groupes pour lesquels il prospecte en ce moment. Les relances et les réponses continuent pour tous les groupes, même décochés.</li>
-  <li><strong>Cette semaine</strong> : premiers contacts, relances, réponses reçues et envoyées, appels passés. <strong>Bientôt</strong> : les relances et recontacts prévus dans les 30 prochains jours.</li>
-  <li><span class="bouton">Lancer un cycle maintenant</span> fait passer l’agent tout de suite, sans attendre le quart d’heure suivant.</li>
-</ul>
+  <!-- Visite de la console -->
+  <section id="visite">
+    <span class="surtitre">LA CONSOLE</span>
+    <h2>Visite guidée</h2>
+    <p class="chapo">Elle s’ouvre par son lien, dans n’importe quel navigateur, avec le mot de passe de l’équipe (ou depuis le classeur : menu <em>Magma Diffusion &gt; Ouvrir la console de validation</em>). Vous restez connecté 30 jours sur cet appareil. Essayez les onglets :</p>
+    <div class="fenetre">
+      <div class="barre-titre"><span>Diffusion</span><span class="badge">MODE TEST</span><span class="espace"></span><span class="boutons-titre">Guide · Actualiser · Se déconnecter</span></div>
+      <div class="onglets" role="tablist" aria-label="Onglets de la console" id="ongletsConsole"></div>
+      <div class="ecran" role="tabpanel" id="ecranConsole" aria-live="polite"></div>
+    </div>
+  </section>
 
-<h2 id="valider">4. À valider</h2>
-<p>Une ou deux fois par jour, ouvrez cet onglet. Pour chaque mail :</p>
-<ol>
-  <li><strong>Lisez-le</strong>, avec le rapport de relecture.</li>
-  <li><strong>Complétez l’encadré jaune</strong> s’il y en a un : ce sont des informations que l’agent n’a pas trouvées et qu’il refuse d’inventer.</li>
-  <li><strong>Corrigez</strong> directement dans le texte si besoin.</li>
-  <li>Puis choisissez :
-    <ul>
-      <li><span class="bouton">Valider et envoyer</span> : le mail part au prochain créneau d’envoi (par défaut du lundi au vendredi, de 9 h à 18 h).</li>
-      <li><span class="bouton">Refaire avec une consigne</span> : l’agent réécrit le mail selon votre consigne (« plus court », « parle plutôt du clip »). S’il manque de temps, il le termine au passage suivant et votre consigne est gardée.</li>
-      <li><span class="bouton">Rejeter</span> : le mail est écarté. Si vous indiquez la raison, elle est proposée comme leçon dans l’onglet Leçons du classeur (inactive tant que vous ne passez pas « Active » à OUI).</li>
-    </ul>
-  </li>
-</ol>
-<p>Le signe « ⚠ » signale un point à vérifier avant de valider. Un mail « Bloqué » ou « Erreur » s’explique dans son rapport : corrigez la fiche concernée, puis utilisez <span class="bouton">Refaire avec une consigne</span>.</p>
+  <!-- Valider un mail -->
+  <section id="mail">
+    <span class="surtitre">LE GESTE QUOTIDIEN</span>
+    <h2>Valider un mail</h2>
+    <p class="chapo">Une ou deux fois par jour. Touchez les ronds numérotés (exemple fictif).</p>
+    <div class="mail-zone">
+      <div class="mail">
+        <div class="zone" data-zone="1">
+          <button type="button" class="repere" data-repere="1" aria-label="Point 1 : en-tête">1</button>
+          <div class="entete"><span class="pastille p-bleu">Prospection</span><strong>La Grange (exemple)</strong><span class="pastille p-moutarde">À valider</span></div>
+          <div style="color:var(--doux);font-size:13px;margin-top:4px">Objet : Le duo Exemple pour vos bals</div>
+        </div>
+        <div class="zone" data-zone="2">
+          <button type="button" class="repere" data-repere="2" aria-label="Point 2 : encadré jaune">2</button>
+          <div class="encadre-jaune"><strong>À compléter :</strong> la date du prochain bal n’est pas dans la fiche.</div>
+        </div>
+        <div class="zone" data-zone="3">
+          <button type="button" class="repere" data-repere="3" aria-label="Point 3 : le texte">3</button>
+          <p style="margin:0">Bonjour,<br>Je suis Camille, violoniste du duo Exemple. J’ai découvert vos bals sur l’Agenda Trad…</p>
+        </div>
+        <div class="zone" data-zone="4">
+          <button type="button" class="repere" data-repere="4" aria-label="Point 4 : le rapport">4</button>
+          <div style="font-size:13px;color:var(--doux)">Rapport qualité : personnalisation 9/10 · naturel 9/10 · aucune faute</div>
+        </div>
+        <div class="zone" data-zone="5">
+          <button type="button" class="repere" data-repere="5" aria-label="Point 5 : les boutons">5</button>
+          <div class="boutons-mail"><span class="faux plein">Valider et envoyer</span><span class="faux">Refaire avec une consigne</span><span class="faux danger">Rejeter</span></div>
+        </div>
+      </div>
+      <div class="carte bulle" id="bulleMail" aria-live="polite"></div>
+    </div>
+  </section>
 
-<h2 id="appels">5. Appels</h2>
-<p>Quand l’agent pense qu’un coup de fil sera plus efficace qu’un mail, la fiche apparaît ici, avec la raison et les derniers échanges. C’est vous qui appelez. Ensuite :</p>
-<ul>
-  <li><span class="bouton">J’ai appelé</span> : notez ce qui s’est dit et où en est le contact, l’agent en tiendra compte ;</li>
-  <li><span class="bouton">Une date est fixée</span> : ouvre l’onglet Dates sur la fiche de ce contact, pour créer la piste ;</li>
-  <li><span class="bouton">Pas besoin</span> : la suggestion disparaît.</li>
-</ul>
+  <!-- Les réponses -->
+  <section id="reponses">
+    <span class="surtitre">QUAND QUELQU’UN RÉPOND</span>
+    <h2>L’agent lit, trie et prépare</h2>
+    <p class="chapo">Choisissez une réponse d’organisateur :</p>
+    <div class="choix" id="choixReponses" role="group" aria-label="Types de réponse"></div>
+    <div class="reaction" id="reaction" aria-live="polite"></div>
+    <p style="margin-top:14px;color:var(--doux)">Dans Gmail, les fils traités reçoivent une étiquette : <em>Magma/Traité</em>, <em>Magma/Humain requis</em> (à traiter vous-même) ou <em>Magma/Ignoré</em>.</p>
+  </section>
 
-<h2 id="dates">6. Dates</h2>
-<ul>
-  <li><strong>Date confirmée ?</strong> Quand un organisateur accepte une date, sa carte apparaît ici. La date, l’heure et le lieu ne sont préremplis que s’ils figurent dans son message. Vérifiez, complétez, puis <span class="bouton">Confirmer la date</span>.</li>
-  <li><strong>Ajouter une date</strong> : pour un accord donné par téléphone ou ailleurs, cherchez la fiche, puis <span class="bouton">Créer une piste</span>.</li>
-  <li><strong>Dates confirmées</strong> : la liste, avec la possibilité d’annuler une date. Une date annulée reste inscrite, marquée « annulée ». Pour corriger une date, annulez-la puis recréez-la.</li>
-</ul>
-<p>Une date confirmée fait passer la fiche à « Programmé » et annule les mails de prospection en attente pour ce contact. Elle est aussi recopiée dans le classeur « Pistes MGR », que lisent les autres outils de MGR.</p>
+  <!-- Les groupes -->
+  <section id="groupes">
+    <span class="surtitre">ONGLET GROUPES</span>
+    <h2>Ajouter un groupe en trois gestes</h2>
+    <p class="chapo">Il suffit du dossier de diffusion en PDF.</p>
+    <div class="trois">
+      <div class="carte"><div class="num">1</div><h3>Collez le lien</h3><p>Le nom du groupe, le lien de son dossier PDF, puis « Lire le dossier ».</p></div>
+      <div class="carte"><div class="num">2</div><h3>L’agent lit et vérifie</h3><p>À son passage suivant (un quart d’heure au plus), une IA propose chaque champ de la fiche, avec les passages du dossier qui le justifient. Une seconde IA donne son avis au passage d’après.</p></div>
+      <div class="carte"><div class="num">3</div><h3>Vous relisez</h3><p>Vous corrigez, ajoutez ce que vous seul savez (conditions, « À ne jamais dire », notes), puis enregistrez. Le groupe est créé en pause : cochez-le sur l’accueil pour le mettre en diffusion.</p></div>
+    </div>
+    <h3 style="font-size:26px;margin-top:26px">La vérification, en vrai</h3>
+    <p>Chaque passage, chaque nombre, chaque nom et chaque lien est cherché mot pour mot dans le dossier. Deux propositions de l’IA (exemple fictif) : laquelle passe ?</p>
+    <div class="verif" id="verif">
+      <div class="champ-demo ok">
+        <div class="etiquette">Formation</div>
+        <div class="valeur">Duo : violon et accordéon diatonique</div>
+        <div class="source">Passage cité : « Duo : violon, accordéon diatonique »</div>
+        <div class="verdict"><svg class="icone"><use href="#i-ok"/></svg>Retenu : le passage est dans le dossier.</div>
+      </div>
+      <div class="champ-demo ko">
+        <div class="etiquette">Références</div>
+        <div class="valeur">Festival des Grands Bals 2025</div>
+        <div class="source">Passage cité : « invités au Festival des Grands Bals »</div>
+        <div class="verdict"><svg class="icone"><use href="#i-alerte"/></svg>Écarté : ce passage n’existe pas dans le dossier.</div>
+      </div>
+    </div>
+    <div class="suite"><button type="button" id="btnVerif" style="background:var(--moutarde);border-color:var(--moutarde)">Lancer la vérification</button></div>
+    <p style="margin-top:14px">Le même onglet permet de <strong>modifier une fiche</strong>, et de <strong>relire un dossier mis à jour</strong> : seules les différences sont proposées, et rien n’est remplacé sans votre accord. Un dossier fait surtout d’images se lit mal : remplissez alors la fiche à la main.</p>
+  </section>
 
-<h2 id="groupes">7. Groupes</h2>
-<h3>Ajouter un groupe</h3>
-<ol>
-  <li>Tapez le nom du groupe et collez le lien de son <strong>dossier de diffusion en PDF</strong>, puis <span class="bouton">Lire le dossier</span>.</li>
-  <li>L’agent lit le dossier à son passage suivant (un quart d’heure au plus). Une IA propose chaque champ de la fiche avec les passages du dossier qui le justifient.</li>
-  <li>Chaque passage, chaque nombre, chaque nom et chaque lien est vérifié mot pour mot dans le dossier. Ce qui n’y figure pas est écarté, et vous voyez pourquoi. Ce que le dossier ne dit pas reste vide.</li>
-  <li>Une seconde IA donne son avis au passage d’après. Vous pouvez enregistrer sans l’attendre.</li>
-  <li>Relisez, corrigez, et complétez ce que vous seul savez : conditions financières, « À ne jamais dire », notes internes. Ces informations ne sont jamais écrites dans un mail.</li>
-  <li>Enregistrez : le groupe est créé <strong>en pause</strong>. Il n’entre en diffusion que lorsque vous le cochez sur l’accueil.</li>
-</ol>
-<p>Un dossier fait surtout d’images se lit mal : la fiche reste presque vide, remplissez-la à la main.</p>
-<h3>Vos groupes</h3>
-<ul>
-  <li><span class="bouton">Modifier la fiche</span> : tous les champs se modifient ici, sans passer par le classeur.</li>
-  <li><span class="bouton">Relire le dossier</span> : quand le PDF a changé, seules les différences vous sont proposées. Rien n’est remplacé sans que vous cochiez la case.</li>
-</ul>
+  <!-- Le rodage -->
+  <section id="rodage">
+    <span class="surtitre">AVANT LES VRAIS ENVOIS</span>
+    <h2>Le rodage</h2>
+    <p class="chapo">Tant que le badge « MODE TEST » est affiché, un mail validé part vers l’adresse de test de l’équipe, jamais vers le contact.</p>
+    <div class="rodage">
+      <div class="affiche moutarde"><small>SEMAINE 1</small><h3>L’entraînement</h3><p>Corrigez les mails comme s’ils allaient partir. Chaque correction devient une leçon.</p></div>
+      <div class="affiche peche"><small>SEMAINE 2</small><h3>La répétition</h3><p>Deux ou trois membres de l’équipe reçoivent les vrais mails et répondent comme un programmateur : oui, non, « pas avant septembre », « STOP »…</p></div>
+      <div class="affiche bleu"><small>ENSUITE</small><h3>La production</h3><p>Décidée par Charles. Les envois montent progressivement : 15 par jour les deux premières semaines, puis 30, puis 50.</p></div>
+    </div>
+    <div class="carte jauge">
+      <label for="curseur">Sur une vingtaine de mails, quelle part validez-vous sans retouche ?</label>
+      <div class="piste"><div class="rempli" id="rempli"></div><div class="seuil" aria-hidden="true"></div></div>
+      <input type="range" id="curseur" min="0" max="100" value="55" step="5">
+      <div class="verdict-jauge" id="verdictJauge" aria-live="polite"></div>
+    </div>
+  </section>
 
-<h2 id="avancement">8. Avancement</h2>
-<p>Où en est chaque contact, de « À contacter » à « Programmé », groupe par groupe (filtre en haut), avec les prochaines étapes et les derniers événements.</p>
+  <!-- Un souci ? -->
+  <section id="souci">
+    <span class="surtitre">UN SOUCI ?</span>
+    <h2>Les réponses rapides</h2>
+    <input class="recherche" id="recherche" type="search" placeholder="Tapez un mot : mot de passe, erreur, refaire…" aria-label="Chercher dans les réponses">
+    <div id="faq">
+      <details><summary>Rien de nouveau depuis un moment</summary><p>Vérifiez sur l’accueil que l’agent est actif. Il ne tourne que de 7 h à 21 h. Sinon, cliquez sur « Lancer un cycle maintenant ».</p></details>
+      <details><summary>Le message « Aucune IA disponible »</summary><p>Les offres gratuites sont parfois saturées. L’agent réessaie tout seul aux passages suivants.</p></details>
+      <details><summary>Un mail « Erreur » ou « Bloqué »</summary><p>Lisez la raison dans son rapport, corrigez la fiche concernée dans le classeur ou dans l’onglet Groupes, puis « Refaire avec une consigne ».</p></details>
+      <details><summary>Un mail reste « À refaire »</summary><p>L’agent le reprend à chaque passage ; les IA gratuites sont parfois lentes. S’il y est encore le lendemain, prévenez Charles.</p></details>
+      <details><summary>Le signe ⚠ sur un mail</summary><p>Un point à vérifier avant de valider : il est expliqué dans le rapport du mail.</p></details>
+      <details><summary>« Rejeter » : que devient la raison ?</summary><p>Elle est proposée comme leçon dans l’onglet Leçons du classeur, inactive tant que vous ne passez pas « Active » à OUI.</p></details>
+      <details><summary>Quand partent les mails validés ?</summary><p>Au prochain créneau d’envoi : par défaut du lundi au vendredi, de 9 h à 18 h, dans la limite du plafond quotidien.</p></details>
+      <details><summary>La console ne s’ouvre pas</summary><p>Ouvrez le lien dans une fenêtre de navigation privée. Après plusieurs essais de mot de passe ratés, elle se bloque 15 minutes.</p></details>
+      <details><summary>Mot de passe oublié ou à changer</summary><p>Demandez à Charles : il le change depuis le classeur, menu « Magma Diffusion &gt; Mot de passe de la console… ».</p></details>
+      <details><summary>Ajouter des contacts</summary><p>Dans l’onglet Contacts du classeur, une ligne par personne. L’« accroche personnalisée » est obligatoire : un fait vrai et vérifiable sur la personne ou sa structure. Sans accroche, l’agent ne prospecte pas.</p></details>
+      <details><summary>Préparer la newsletter</summary><p>Remplissez l’onglet Actus, puis menu « Magma Diffusion &gt; Préparer la newsletter ». Elle arrive dans la console ; une fois validée, elle part par lots.</p></details>
+      <details><summary>L’onglet Pistes du classeur</summary><p>Il est rempli par l’agent quand vous confirmez une date. N’effacez aucune ligne et ne renommez aucune colonne : d’autres outils de MGR s’appuient dessus.</p></details>
+      <details><summary>Le menu « Magma Diffusion » manque dans le classeur</summary><p>Rechargez la page du classeur.</p></details>
+      <p class="aucun" id="aucun" hidden>Rien trouvé. Essayez un autre mot, ou demandez à Charles.</p>
+    </div>
+  </section>
 
-<h2 id="reponses">9. Les réponses reçues</h2>
-<table>
-  <thead><tr><th>Le contact…</th><th>Ce que fait l’agent</th></tr></thead>
-  <tbody>
-    <tr><td>accepte une date</td><td>Prépare un remerciement qui rappelle la date ; la date vous attend dans l’onglet Dates.</td></tr>
-    <tr><td>est intéressé</td><td>Prépare une réponse précise ; ce qui n’est pas dans le dossier (dates, cachet) vous est signalé.</td></tr>
-    <tr><td>pose une question</td><td>Répond point par point avec les faits disponibles.</td></tr>
-    <tr><td>dit « pas maintenant »</td><td>Remercie sobrement et le recontactera à la date indiquée (sinon dans 5 mois).</td></tr>
-    <tr><td>refuse</td><td>Remercie, sans insister ; mentionne au plus un autre groupe réellement adapté.</td></tr>
-    <tr><td>redirige vers quelqu’un</td><td>Remercie ; crée la fiche de la bonne personne si son adresse figure dans le message.</td></tr>
-    <tr><td>demande à ne plus être contacté</td><td>Confirme brièvement et annule tout envoi en attente.</td></tr>
-    <tr><td>est absent</td><td>Ne répond pas et repousse la relance après son retour.</td></tr>
-    <tr><td>écrit un message délicat</td><td>Prépare une réponse d’attente neutre : à vous de jouer.</td></tr>
-  </tbody>
-</table>
-<p>Dans Gmail, les fils traités reçoivent une étiquette : <em>Magma/Traité</em>, <em>Magma/Humain requis</em> (à traiter vous-même) ou <em>Magma/Ignoré</em>.</p>
-
-<h2 id="classeur">10. Le classeur « QG diffusion »</h2>
-<p>C’est la mémoire de l’agent. La console suffit au quotidien ; le classeur sert à :</p>
-<ul>
-  <li><strong>Contacts</strong> : ajouter des fiches. L’« accroche personnalisée » est obligatoire : un fait vrai et vérifiable sur la personne ou sa structure. Sans accroche, l’agent ne prospecte pas.</li>
-  <li><strong>Exemples</strong> : vos meilleurs mails réels, que l’agent imite.</li>
-  <li><strong>Actus</strong> : les nouvelles des groupes, pour les mails et la newsletter (<em>Magma Diffusion &gt; Préparer la newsletter</em>).</li>
-  <li><strong>Réglages</strong> : signature, plafonds, horaires. À ne modifier qu’en connaissance de cause.</li>
-  <li><strong>Leçons</strong>, <strong>Journal</strong> et <strong>Pistes</strong> : remplis par l’agent. N’effacez aucune ligne de Pistes et n’en renommez aucune colonne : d’autres outils s’appuient dessus.</li>
-</ul>
-
-<h2 id="rodage">11. Le rodage</h2>
-<ol>
-  <li><strong>Première semaine, en mode test</strong> : corrigez les mails dans la console exactement comme s’ils allaient partir. Chaque correction devient une leçon.</li>
-  <li><strong>Deuxième semaine, la répétition</strong> : deux ou trois membres de l’équipe reçoivent les vrais mails et répondent comme le ferait un programmateur (intéressé, refus, « pas avant septembre », « STOP »…).</li>
-  <li><strong>Passage en production</strong>, décidé par Charles, quand au moins 80 % d’une vingtaine de mails sont validés sans retouche. Les envois montent progressivement : 15 par jour les deux premières semaines, puis 30, puis 50.</li>
-</ol>
-
-<h2 id="depannage">12. En cas de souci</h2>
-<table>
-  <thead><tr><th>Ce que vous voyez</th><th>Ce qu’il faut faire</th></tr></thead>
-  <tbody>
-    <tr><td>Rien de nouveau depuis un moment</td><td>Vérifiez que l’agent est actif (accueil). Il ne tourne que de 7 h à 21 h. Sinon, <span class="bouton">Lancer un cycle maintenant</span>.</td></tr>
-    <tr><td>« Aucune IA disponible »</td><td>Les offres gratuites sont parfois saturées : l’agent réessaie seul aux passages suivants.</td></tr>
-    <tr><td>Un mail « Erreur » ou « Bloqué »</td><td>Lisez la raison dans son rapport, corrigez la fiche concernée, puis <span class="bouton">Refaire avec une consigne</span>.</td></tr>
-    <tr><td>Un mail reste « À refaire »</td><td>L’agent le reprend à chaque passage ; les IA gratuites sont parfois lentes. S’il y est encore le lendemain, prévenez Charles.</td></tr>
-    <tr><td>La console ne s’ouvre pas</td><td>Ouvrez le lien dans une fenêtre de navigation privée. Mot de passe oublié : demandez-le à Charles, qui peut le changer depuis le classeur.</td></tr>
-    <tr><td>Le menu « Magma Diffusion » manque dans le classeur</td><td>Rechargez la page du classeur.</td></tr>
-  </tbody>
-</table>
-
-<footer>Magma Groove Records · guide de l’agent de diffusion. <a href="./">Retour à la console</a></footer>
+  <footer>
+    <div><h2>À vous de jouer !</h2><p style="margin:4px 0 0">Les mails vous attendent dans « À valider ».</p></div>
+    <a href="./">Ouvrir la console</a>
+  </footer>
 </main>
+
+<script>
+(function () {
+  'use strict';
+  function el(tag, cls, texte) { var e = document.createElement(tag); if (cls) e.className = cls; if (texte !== undefined) e.textContent = texte; return e; }
+  function icone(nom) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(ns, 'svg'); s.setAttribute('class', 'icone'); s.setAttribute('aria-hidden', 'true');
+    var u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#i-' + nom); s.appendChild(u); return s;
+  }
+  function liste(items) { var ul = el('ul'); items.forEach(function (t) { ul.appendChild(el('li', null, t)); }); return ul; }
+
+  // ── Progression de lecture et chapitre en cours ──
+  var barre = document.getElementById('progression');
+  var liens = Array.prototype.slice.call(document.querySelectorAll('nav.chapitres a'));
+  function defiler() {
+    var h = document.documentElement;
+    barre.style.width = Math.min(100, 100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + '%';
+    var actif = null;
+    liens.forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); if (s && s.getBoundingClientRect().top < 140) actif = a; });
+    liens.forEach(function (a) { a.classList.toggle('actif', a === actif); });
+  }
+  window.addEventListener('scroll', defiler, { passive: true });
+  defiler();
+
+  // ── Le cycle de l’agent ──
+  var ETAPES = [
+    { icone: 'mail', couleur: 'moutarde', titre: 'Il lit la boîte de diffusion', points: ['Il classe chaque réponse reçue : intéressé, question, « pas maintenant », refus, « STOP »…', 'Il met à jour la fiche du contact.', 'Les messages délicats vous sont confiés : « Humain requis ».'] },
+    { icone: 'crayon', couleur: 'peche', titre: 'Il prépare les mails', points: ['Premiers contacts, relances et réponses, pour les groupes cochés sur l’accueil.', 'Chaque mail est relu par une seconde IA et par un correcteur.', 'Ce qui manque est signalé dans un encadré jaune, jamais inventé.'] },
+    { icone: 'ok', couleur: 'bleu', titre: 'Vous validez', points: ['Dans l’onglet « À valider » de la console.', 'Vous corrigez, vous demandez une autre version, ou vous rejetez.', 'Vos corrections deviennent des leçons.'] },
+    { icone: 'date', couleur: 'moutarde', titre: 'Il envoie et relance', points: ['Les mails validés partent au créneau d’envoi : du lundi au vendredi, de 9 h à 18 h, par défaut.', 'Sans réponse, il prépare une relance quelques jours ouvrés plus tard, qui vous attend elle aussi dans « À valider ».', 'En mode test, tout part vers l’adresse de test de l’équipe.'] }
+  ];
+  var boutonsEtape = Array.prototype.slice.call(document.querySelectorAll('.etape'));
+  var etapeCourante = 0;
+  function montrerEtape(i) {
+    etapeCourante = (i + ETAPES.length) % ETAPES.length;
+    var e = ETAPES[etapeCourante];
+    boutonsEtape.forEach(function (b, j) { b.setAttribute('aria-selected', j === etapeCourante ? 'true' : 'false'); });
+    var d = document.getElementById('detailEtape');
+    d.replaceChildren();
+    var ic = el('div', 'grande-icone ' + e.couleur); ic.appendChild(icone(e.icone)); d.appendChild(ic);
+    var t = el('div'); t.appendChild(el('h3', null, e.titre)); t.appendChild(liste(e.points)); d.appendChild(t);
+  }
+  boutonsEtape.forEach(function (b) { b.addEventListener('click', function () { montrerEtape(Number(b.dataset.etape)); }); });
+  document.getElementById('etapePrec').addEventListener('click', function () { montrerEtape(etapeCourante - 1); });
+  document.getElementById('etapeSuiv').addEventListener('click', function () { montrerEtape(etapeCourante + 1); });
+  montrerEtape(0);
+
+  // ── Visite de la console ──
+  function ligne(texte, bouton, plein) {
+    var l = el('div', 'ligne'); l.appendChild(el('span', null, texte));
+    if (bouton) l.appendChild(el('span', 'faux-bouton' + (plein ? ' plein' : ''), bouton));
+    return l;
+  }
+  var ONGLETS = [
+    { nom: 'Accueil', titre: 'Le tableau de bord', points: ['Les tuiles « À vous de jouer » : mails à valider, appels conseillés, dates à confirmer, fiches à compléter. Un clic ouvre l’onglet.', 'L’interrupteur « Agent actif » met l’agent en pause : il ne lit, ne prépare et n’envoie plus rien.', 'Cochez les groupes pour lesquels il prospecte. Les relances et les réponses continuent pour tous.', '« Cette semaine », « Bientôt » et « Lancer un cycle maintenant ».'],
+      maquette: function (m) {
+        var t = el('div', 'mini-tuiles');
+        [['moutarde', '3', 'mails à valider'], ['peche', '1', 'appel conseillé'], ['moutarde', '1', 'date à confirmer'], ['bleu', '0', 'fiche à compléter']].forEach(function (x) {
+          var d = el('div', 'mini-tuile ' + x[0]); d.appendChild(el('b', null, x[1])); d.appendChild(document.createTextNode(x[2])); t.appendChild(d);
+        });
+        m.appendChild(t); m.appendChild(ligne('Agent actif', 'ON', true)); m.appendChild(ligne('Groupe Exemple : en diffusion', 'coché'));
+      } },
+    { nom: 'À valider', titre: 'Les mails qui attendent', points: ['Chaque mail préparé, avec son rapport de relecture.', 'Vous le lisez, le corrigez si besoin, puis « Valider et envoyer ».', 'Le geste détaillé est juste en dessous, dans « Valider un mail ».'],
+      maquette: function (m) { m.appendChild(ligne('Prospection · La Grange (exemple)', 'Valider', true)); m.appendChild(ligne('Relance · Le Hangar (exemple)', 'Valider', true)); m.appendChild(ligne('Réponse · Festival Exemple  ⚠', 'Ouvrir')); } },
+    { nom: 'Appels', titre: 'Les coups de fil conseillés', points: ['Quand l’agent pense qu’un appel sera plus efficace qu’un mail : la raison et les derniers échanges.', 'C’est vous qui appelez. « J’ai appelé » : notez ce qui s’est dit et où en est le contact.', '« Une date est fixée » ouvre l’onglet Dates sur la bonne fiche ; « Pas besoin » écarte la suggestion.'],
+      maquette: function (m) { m.appendChild(ligne('Salle Exemple · 06 00 00 00 00', 'J’ai appelé', true)); var p = el('div', null, 'Raison : il hésite entre deux dates, un appel règlera la question.'); p.style.color = 'var(--doux)'; m.appendChild(p); } },
+    { nom: 'Dates', titre: 'Les dates confirmées', points: ['« Date confirmée ? » : quand un organisateur accepte, la date, l’heure et le lieu sont préremplis seulement s’ils figurent dans son message. Vérifiez, puis « Confirmer la date ».', '« Ajouter une date » : pour un accord donné par téléphone, cherchez la fiche, puis « Créer une piste ».', 'La fiche passe à « Programmé », les prospections en attente pour ce contact sont annulées, et la date est recopiée pour les autres outils de MGR.'],
+      maquette: function (m) { m.appendChild(ligne('Bal de la Grange (exemple) · samedi 14 mars', 'Confirmer la date', true)); m.appendChild(ligne('Chercher une fiche…', 'Chercher')); } },
+    { nom: 'Groupes', titre: 'Vos groupes', points: ['« Ajouter un groupe » à partir de son dossier PDF : voir plus bas, « Ajouter un groupe en trois gestes ».', '« Modifier la fiche » : tous les champs, sans passer par le classeur.', '« Relire le dossier » quand le PDF a changé : seules les différences sont proposées.'],
+      maquette: function (m) { m.appendChild(ligne('Nom du groupe · lien du dossier PDF', 'Lire le dossier', true)); m.appendChild(ligne('Groupe Exemple', 'Modifier la fiche')); } },
+    { nom: 'Avancement', titre: 'Où en est chacun', points: ['Chaque contact, de « À contacter » à « Programmé », groupe par groupe.', 'Les prochaines étapes et les derniers événements.'],
+      maquette: function (m) {
+        var b = el('div', 'barre-avancement');
+        [['var(--gris-etape)', 40], ['var(--moutarde)', 30], ['var(--peche)', 18], ['var(--bleu)', 12]].forEach(function (x) { var s = el('span'); s.style.background = x[0]; s.style.width = x[1] + '%'; b.appendChild(s); });
+        m.appendChild(b); m.appendChild(ligne('À contacter · Contacté · En discussion · Programmé'));
+      } }
+  ];
+  var barreOnglets = document.getElementById('ongletsConsole');
+  var boutonsOnglets = ONGLETS.map(function (o, i) {
+    var b = el('button', null, o.nom); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'ecranConsole');
+    b.addEventListener('click', function () { montrerOnglet(i); });
+    b.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { var j = (i + (ev.key === 'ArrowRight' ? 1 : -1) + ONGLETS.length) % ONGLETS.length; montrerOnglet(j); boutonsOnglets[j].focus(); }
+    });
+    barreOnglets.appendChild(b); return b;
+  });
+  function montrerOnglet(i) {
+    boutonsOnglets.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
+    var o = ONGLETS[i], ecran = document.getElementById('ecranConsole');
+    ecran.replaceChildren();
+    var m = el('div', 'maquette'); o.maquette(m); ecran.appendChild(m);
+    var x = el('div', 'explication'); x.appendChild(el('h3', null, o.titre)); x.appendChild(liste(o.points)); ecran.appendChild(x);
+  }
+  montrerOnglet(0);
+
+  // ── Un mail à valider ──
+  var REPERES = {
+    1: ['L’en-tête', 'Le type de mail (prospection, relance, réponse, newsletter), le destinataire et l’objet. Le signe ⚠ signale un point à vérifier avant de valider.'],
+    2: ['L’encadré jaune', 'Ce que l’agent n’a pas trouvé et refuse d’inventer. Complétez-le dans le texte avant de valider.'],
+    3: ['Le texte', 'Il se modifie directement. Chaque correction devient une leçon pour les mails suivants.'],
+    4: ['Le rapport', 'Les notes de la relectrice et du correcteur. Un mail « Bloqué » ou « Erreur » s’explique ici.'],
+    5: ['Les trois boutons', '« Valider et envoyer » : le mail part au prochain créneau d’envoi. « Refaire avec une consigne » : l’agent le réécrit (« plus court », « parle plutôt du clip ») ; s’il manque de temps, il le termine au passage suivant et garde votre consigne. « Rejeter » : le mail est écarté.']
+  };
+  var bulle = document.getElementById('bulleMail');
+  function montrerRepere(n) {
+    document.querySelectorAll('.zone').forEach(function (z) { z.classList.toggle('allumee', z.dataset.zone === String(n)); });
+    bulle.replaceChildren();
+    bulle.appendChild(el('div', 'num', String(n)));
+    bulle.appendChild(el('h3', null, REPERES[n][0]));
+    bulle.appendChild(el('p', null, REPERES[n][1]));
+    var suite = el('div', 'suite');
+    if (n < 5) { var b = el('button', null, 'Point suivant →'); b.type = 'button'; b.addEventListener('click', function () { montrerRepere(n + 1); }); suite.appendChild(b); }
+    bulle.appendChild(suite);
+  }
+  document.querySelectorAll('.repere').forEach(function (b) {
+    b.addEventListener('click', function () {
+      montrerRepere(Number(b.dataset.repere));
+      // Sur téléphone, l’explication est sous le mail : on l’amène à l’écran.
+      var r = bulle.getBoundingClientRect();
+      if (r.top > window.innerHeight || r.bottom < 0) bulle.scrollIntoView({ block: 'nearest' });
+    });
+  });
+  montrerRepere(1);
+
+  // ── Les réponses reçues ──
+  var REPONSES = [
+    ['« Oui, le 14 mars ! »', 'Intéressé, puis Programmé quand vous confirmez', 'Un remerciement qui rappelle la date. La date vous attend dans l’onglet Dates.'],
+    ['« Ça m’intéresse »', 'Intéressé', 'Une réponse précise et l’étape suivante. Ce qui n’est pas dans le dossier (dates, cachet) vous est signalé.'],
+    ['« Quel est votre tarif ? »', 'En discussion', 'Une réponse point par point avec les faits de la fiche. Ce qui n’y figure pas vous est signalé, jamais deviné.'],
+    ['« Pas cette saison »', 'À recontacter', 'Un remerciement sobre. Il recontactera à la date indiquée, sinon dans 5 mois.'],
+    ['« Non merci »', 'Refus', 'Un remerciement, sans insister ; au plus la mention d’un autre groupe réellement adapté.'],
+    ['« Écrivez à ma collègue »', 'Redirigé', 'Un remerciement ; la fiche de la bonne personne est créée si son adresse figure dans le message.'],
+    ['« STOP »', 'Ne plus contacter', 'Une courte confirmation ; tout envoi en attente est annulé.'],
+    ['Réponse automatique d’absence', 'Inchangé', 'Rien. La relance est repoussée après son retour.'],
+    ['Un message délicat', 'Humain requis', 'Une réponse d’attente neutre : à vous de jouer.']
+  ];
+  var zoneChoix = document.getElementById('choixReponses'), reaction = document.getElementById('reaction');
+  var boutonsReponses = REPONSES.map(function (r, i) {
+    var b = el('button', null, r[0]); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () { montrerReponse(i); }); zoneChoix.appendChild(b); return b;
+  });
+  function montrerReponse(i) {
+    boutonsReponses.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+    var r = REPONSES[i];
+    reaction.replaceChildren();
+    var a = el('div', 'affiche moutarde'); a.appendChild(el('small', null, 'LA FICHE DU CONTACT')); a.appendChild(el('h3', null, r[1])); reaction.appendChild(a);
+    var b = el('div', 'affiche bleu'); b.appendChild(el('small', null, 'CE QUE PRÉPARE L’AGENT')); b.appendChild(el('p', null, r[2])); reaction.appendChild(b);
+  }
+  montrerReponse(0);
+
+  // ── La vérification d’un dossier ──
+  document.getElementById('btnVerif').addEventListener('click', function () {
+    var v = document.getElementById('verif'); v.classList.toggle('revele');
+    this.textContent = v.classList.contains('revele') ? 'Recommencer' : 'Lancer la vérification';
+  });
+
+  // ── La jauge du rodage ──
+  var curseur = document.getElementById('curseur'), rempli = document.getElementById('rempli'), verdict = document.getElementById('verdictJauge');
+  function jauge() {
+    var v = Number(curseur.value);
+    rempli.style.width = v + '%';
+    verdict.textContent = v >= 80 ? v + ' % : l’agent est prêt ; Charles peut décider du passage en production.' : v + ' % : on continue le rodage en mode test (seuil : 80 %).';
+  }
+  curseur.addEventListener('input', jauge);
+  jauge();
+
+  // ── Recherche dans « Un souci ? » ──
+  var details = Array.prototype.slice.call(document.querySelectorAll('#faq details'));
+  function sansAccent(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  document.getElementById('recherche').addEventListener('input', function () {
+    var q = sansAccent(this.value.trim()), n = 0;
+    details.forEach(function (d) { var ok = !q || sansAccent(d.textContent).indexOf(q) !== -1; d.hidden = !ok; if (ok) n++; d.open = !!q && ok; });
+    document.getElementById('aucun').hidden = n > 0;
+  });
+})();
+</script>
 </body>
 </html>
