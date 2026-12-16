@@ -164,6 +164,13 @@
   .ligne-date > div { flex: 1; min-width: 200px; }
   .ligne-date.annulee { opacity: .65; }
   .formulaire { background: var(--lin); border-radius: 16px; padding: 12px 14px; }
+  .formulaire textarea { min-height: 70px; margin-top: 4px; font-size: 15px; font-weight: 400; }
+  .champ-fiche { margin-top: 14px; }
+  .champ-fiche .source { font-size: 12.5px; color: var(--doux); margin-top: 4px; }
+  .champ-fiche .source.ecarte { color: var(--peche-texte); }
+  .champ-fiche .source.remarque { color: var(--moutarde-texte); font-weight: 600; }
+  .champ-fiche .actuel { font-size: 12.5px; color: var(--doux); margin: 2px 0 4px; }
+  .champ-fiche .cocher { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; color: var(--prusse); margin-top: 6px; }
   select { font: inherit; color: var(--prusse); border: 2px solid var(--ligne); border-radius: 14px; padding: 8px 12px; background: #FFFFFF; }
 
   /* File de validation */
@@ -262,6 +269,7 @@
   <button id="onglet-file" type="button" role="tab" aria-selected="false" aria-controls="vue-file">À valider<span id="compteur-file" class="compteur" hidden></span></button>
   <button id="onglet-appels" type="button" role="tab" aria-selected="false" aria-controls="vue-appels">Appels<span id="compteur-appels" class="compteur" hidden></span></button>
   <button id="onglet-dates" type="button" role="tab" aria-selected="false" aria-controls="vue-dates">Dates<span id="compteur-dates" class="compteur" hidden></span></button>
+  <button id="onglet-groupes" type="button" role="tab" aria-selected="false" aria-controls="vue-groupes">Groupes<span id="compteur-groupes" class="compteur" hidden></span></button>
   <button id="onglet-avancement" type="button" role="tab" aria-selected="false" aria-controls="vue-avancement">Avancement</button>
 </nav>
 <main id="application" hidden>
@@ -339,6 +347,23 @@
     <div id="datesConfirmees"></div>
   </section>
 
+  <!-- ── Groupes ── -->
+  <section id="vue-groupes" role="tabpanel" aria-labelledby="onglet-groupes" hidden>
+    <h2>Ajouter un groupe</h2>
+    <p class="intro">Collez le lien du dossier de diffusion (PDF). L’agent le lit à son prochain passage et vous propose la fiche : chaque information y est accompagnée du passage du dossier d’où elle vient. Rien n’est enregistré avant votre relecture.</p>
+    <form id="formDossier" class="formulaire" novalidate>
+      <div class="champs">
+        <label class="champ">Nom du groupe<input type="text" id="nomGroupe" autocomplete="off"></label>
+        <label class="champ">Lien du dossier PDF<input type="text" id="lienDossier" placeholder="https://…/dossier.pdf" autocomplete="off" inputmode="url"></label>
+      </div>
+      <div class="actions"><button type="submit" class="principal" id="btnDossier">Lire le dossier</button><span class="retour" id="retourDossier" role="status"></span></div>
+    </form>
+    <div id="lectures" aria-live="polite"></div>
+    <h2>Vos groupes</h2>
+    <p class="intro">Modifiez une fiche ici plutôt que dans le classeur. La mise en diffusion se fait depuis l’accueil.</p>
+    <div id="fichesGroupes"><p class="vide">Chargement…</p></div>
+  </section>
+
   <!-- ── Avancement ── -->
   <section id="vue-avancement" role="tabpanel" aria-labelledby="onglet-avancement" hidden>
     <h2>Avancement</h2>
@@ -366,7 +391,7 @@
   'use strict';
   // Toutes les données sont insérées avec textContent / value : aucun contenu reçu n’est interprété comme du HTML.
   var STATUTS_ACTIFS = ['À valider', 'À valider ⚠', 'Bloqué', 'Erreur', 'À refaire'];
-  var VUES = ['accueil', 'file', 'appels', 'dates', 'avancement'];
+  var VUES = ['accueil', 'file', 'appels', 'dates', 'groupes', 'avancement'];
   var ETAPES = [
     { cle: 'prospecter', lib: 'À prospecter', exp: 'pas encore écrit', couleur: '#D8D2C6' },
     { cle: 'contact', lib: 'Premier contact', exp: 'en attente de réponse', couleur: '#F2A945' },
@@ -575,6 +600,7 @@
     afficherFile(d.elements);
     afficherAppels(d.appels || []);
     afficherDates(dates);
+    afficherFichesGroupes(d);
     afficherAvancement();
   }
 
@@ -945,6 +971,215 @@
     });
   }
 
+  // ── Groupes : ajout depuis le dossier de diffusion, modification des fiches ──
+  function deNom(nom) {
+    var n = String(nom || '').trim();
+    if (/^les\s/i.test(n)) return 'des ' + n.replace(/^les\s+/i, '');
+    if (/^le\s/i.test(n)) return 'du ' + n.replace(/^le\s+/i, '');
+    return (/^[aeiouyh]/i.test(n.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? 'd’' : 'de ') + n;
+  }
+  function quand(h) { return h ? h.slice(8, 10) + '/' + h.slice(5, 7) + '/' + h.slice(0, 4) + ' à ' + h.slice(11, 13) + ' h ' + h.slice(14, 16) : ''; }
+  var ETATS_LECTURE = { 'en attente': 'En attente du prochain passage', 'en cours': 'Lecture en cours', 'prête': 'Fiche proposée', 'échec': 'Lecture impossible' };
+
+  function champTexte(libelle, valeur, lignes) {
+    var bloc = el('div', 'champ-fiche');
+    var l = el('label', 'champ', libelle);
+    var t = el('textarea');
+    t.rows = lignes || 2;
+    t.value = valeur || '';
+    l.appendChild(t);
+    bloc.appendChild(l);
+    return { bloc: bloc, saisie: t };
+  }
+
+  function sourceChamp(c) {
+    if (c.statut === 'ok' && c.extraits.length) return el('div', 'source', 'D’après le dossier : « ' + c.extraits.join(' » · « ') + ' »');
+    if (c.statut === 'écarté') return el('div', 'source ecarte', 'Proposition écartée : ' + c.raison + (c.proposee ? ' L’IA proposait : « ' + c.proposee + ' ».' : ''));
+    return el('div', 'source', 'Le dossier n’en parle pas : à compléter si vous le souhaitez.');
+  }
+
+  function cartePropositionNouvelle(l) {
+    var f = el('form', 'formulaire');
+    f.noValidate = true;
+    var saisies = {};
+    l.champs.forEach(function (c) {
+      var ch = champTexte(c.libelle, c.valeur, /pitch|references|presse|format|actus/.test(c.cle) ? 3 : 1);
+      ch.bloc.appendChild(sourceChamp(c));
+      if (c.remarque) ch.bloc.appendChild(el('div', 'source remarque', 'Second avis : ' + c.remarque));
+      saisies[c.cle] = ch.saisie;
+      f.appendChild(ch.bloc);
+    });
+    f.appendChild(el('h3', null, 'Ce que seule l’équipe sait'));
+    (donnees.colonnesGroupes || []).filter(function (c) { return c.interne; }).forEach(function (c) {
+      if (c.cle === 'conditions_ok') {
+        var b = el('div', 'champ-fiche');
+        var lab = el('label', 'champ', c.libelle);
+        var s = el('select');
+        ['NON', 'OUI'].forEach(function (v) { var o = el('option', null, v); o.value = v; s.appendChild(o); });
+        lab.appendChild(s);
+        b.appendChild(lab);
+        f.appendChild(b);
+        saisies[c.cle] = s;
+        return;
+      }
+      var ch = champTexte(c.libelle, '', 2);
+      saisies[c.cle] = ch.saisie;
+      f.appendChild(ch.bloc);
+    });
+    return { form: f, valeurs: function () { var o = {}; Object.keys(saisies).forEach(function (k) { o[k] = saisies[k].value; }); return o; } };
+  }
+
+  function cartePropositionRelecture(l) {
+    var f = el('form', 'formulaire');
+    f.noValidate = true;
+    var choix = [];
+    l.champs.forEach(function (c) {
+      if (c.statut !== 'ok' || !c.valeur || c.valeur.replace(/\s+/g, ' ').trim() === (c.actuel || '').replace(/\s+/g, ' ').trim()) return;
+      var ch = champTexte(c.libelle, c.valeur, 2);
+      ch.bloc.appendChild(el('div', 'actuel', 'Actuellement : ' + (c.actuel || '(vide)')));
+      ch.bloc.appendChild(sourceChamp(c));
+      if (c.remarque) ch.bloc.appendChild(el('div', 'source remarque', 'Second avis : ' + c.remarque));
+      var lab = el('label', 'cocher');
+      var coche = el('input');
+      coche.type = 'checkbox';
+      coche.checked = true;
+      lab.appendChild(coche);
+      lab.appendChild(el('span', null, 'Remplacer par cette version'));
+      ch.bloc.appendChild(lab);
+      choix.push({ cle: c.cle, coche: coche, saisie: ch.saisie });
+      f.appendChild(ch.bloc);
+    });
+    if (!choix.length) f.appendChild(el('p', 'note', 'Le dossier ne contient rien de nouveau par rapport à la fiche actuelle. Vous pouvez seulement enregistrer le lien du dossier.'));
+    var ecartes = l.champs.filter(function (c) { return c.statut === 'écarté'; });
+    if (ecartes.length) f.appendChild(el('p', 'note', ecartes.length + ' ' + accord(ecartes.length, 'proposition écartée', 'propositions écartées') + ' faute de passage vérifié dans le dossier : ' + ecartes.map(function (c) { return c.libelle; }).join(', ') + '.'));
+    return { form: f, valeurs: function () { var o = {}; choix.forEach(function (x) { if (x.coche.checked) o[x.cle] = x.saisie.value; }); return o; } };
+  }
+
+  function carteLecture(l) {
+    var c = el('article', 'carte');
+    var entete = el('div', 'entete');
+    entete.appendChild(el('span', 'puce ' + (l.etat === 'prête' ? 's-ok' : l.etat === 'échec' ? 's-stop' : 's-alerte'), ETATS_LECTURE[l.etat] || l.etat));
+    entete.appendChild(el('span', 'dest', l.cible ? 'Relecture du dossier ' + deNom(l.nom) : 'Nouveau groupe : ' + l.nom));
+    c.appendChild(entete);
+    var lien = el('a', 'meta', 'Ouvrir le dossier');
+    lien.href = l.lien;
+    lien.target = '_blank';
+    lien.rel = 'noopener noreferrer';
+    c.appendChild(lien);
+    var actions = el('div', 'actions');
+    var retour = el('span', 'retour');
+    retour.setAttribute('role', 'status');
+    var abandon = bouton('Abandonner', 'discret');
+    abandon.addEventListener('click', function () {
+      if (!window.confirm('Abandonner la lecture du dossier ' + deNom(l.nom) + ' ? Rien ne sera enregistré.')) return;
+      action('consoleAbandonnerLecture', [l.id], function () { abandon.disabled = true; });
+    });
+    if (l.etat === 'en attente' || l.etat === 'en cours') {
+      c.appendChild(el('p', 'note', l.etat === 'en cours' ? 'L’agent lit le dossier en ce moment.' : 'Demandée le ' + quand(l.demandeLe) + '. L’agent la fera à son prochain passage (toutes les 15 minutes, de 7 h à 21 h). Pour aller plus vite : « Lancer un cycle maintenant » sur l’accueil.'));
+      actions.appendChild(abandon);
+      c.appendChild(actions);
+      return c;
+    }
+    if (l.etat === 'échec') {
+      c.appendChild(bandeau('erreur', l.erreur || 'Lecture impossible.'));
+      var encore = bouton('Réessayer', 'principal');
+      encore.addEventListener('click', function () { action('consoleLireDossier', [l.cible ? '' : l.nom, l.lien, l.cible], function () { encore.disabled = true; }); });
+      actions.appendChild(encore);
+      actions.appendChild(abandon);
+      c.appendChild(actions);
+      return c;
+    }
+    var s = l.seconde || {};
+    var avis = !s.faite ? 'Second avis d’une autre IA : à venir au prochain passage (vous pouvez enregistrer sans l’attendre).'
+      : s.impossible ? 'Second avis impossible : le texte du dossier n’est plus en mémoire.'
+      : 'Second avis rendu' + (s.memeIA ? ' (par la même IA que la lecture, l’autre était indisponible)' : '') + ' : ' + (Object.keys(s.remarques || {}).length ? Object.keys(s.remarques).length + ' remarque(s), signalée(s) sous les champs.' : 'aucune remarque.');
+    c.appendChild(el('p', 'note', 'Relisez chaque champ : vous pouvez tout corriger. ' + avis + (l.tronque ? ' Le dossier est long : seule sa première partie a été lue.' : '')));
+    var p = l.cible ? cartePropositionRelecture(l) : cartePropositionNouvelle(l);
+    c.appendChild(p.form);
+    var ok = bouton(l.cible ? 'Enregistrer les changements' : 'Enregistrer la fiche', 'principal');
+    ok.addEventListener('click', function () {
+      if (!l.cible && !window.confirm('Créer la fiche ' + deNom(l.nom) + ' ? Le groupe sera en pause : l’agent ne prospectera pas pour lui tant que vous ne l’aurez pas mis en diffusion depuis l’accueil.')) return;
+      ok.disabled = true;
+      retour.className = 'retour';
+      retour.textContent = 'Enregistrement…';
+      serveur('consoleEnregistrerGroupe', [l.id, p.valeurs()], function (msg) { toast(msg); charger(); }, function (e) {
+        ok.disabled = false;
+        retour.className = 'retour erreur';
+        retour.textContent = messageErreur(e);
+      });
+    });
+    actions.appendChild(ok);
+    actions.appendChild(abandon);
+    actions.appendChild(retour);
+    c.appendChild(actions);
+    return c;
+  }
+
+  function carteFicheGroupe(g) {
+    var c = el('article', 'carte');
+    var entete = el('div', 'entete');
+    entete.appendChild(el('span', 'dest', g.nom));
+    var info = (donnees.groupes || []).find(function (x) { return x.nom === g.nom; }) || {};
+    entete.appendChild(el('span', 'puce ' + (info.enDiffusion ? 's-ok' : ''), info.enDiffusion ? 'En diffusion' : g.actif ? 'En pause' : 'Fiche en préparation'));
+    c.appendChild(entete);
+    if (g.champs.pitch) c.appendChild(el('p', 'meta', g.champs.pitch));
+    var actions = el('div', 'actions');
+    var modifier = bouton('Modifier la fiche', 'principal');
+    actions.appendChild(modifier);
+    if (/^https:\/\//i.test(g.champs.lien_epk || '')) {
+      var relire = bouton('Relire le dossier', null);
+      relire.addEventListener('click', function () {
+        if (!window.confirm('Relire le dossier ' + deNom(g.nom) + ' ? L’agent vous montrera ce qui a changé ; rien ne sera remplacé sans votre accord.')) return;
+        action('consoleLireDossier', ['', g.champs.lien_epk, g.nom], function () { relire.disabled = true; });
+      });
+      actions.appendChild(relire);
+    }
+    c.appendChild(actions);
+    var f = el('form', 'formulaire');
+    f.noValidate = true;
+    f.hidden = true;
+    var saisies = {};
+    (donnees.colonnesGroupes || []).forEach(function (col) {
+      var ch = champTexte(col.libelle + (col.interne ? ' (jamais écrit tel quel aux contacts)' : ''), g.champs[col.cle], /pitch|references|presse|format|actus|interdits|notes/.test(col.cle) ? 3 : 1);
+      saisies[col.cle] = ch.saisie;
+      f.appendChild(ch.bloc);
+    });
+    var a2 = el('div', 'actions');
+    var ok = bouton('Enregistrer la fiche', 'principal');
+    var retour = el('span', 'retour');
+    retour.setAttribute('role', 'status');
+    ok.addEventListener('click', function () {
+      var o = {};
+      Object.keys(saisies).forEach(function (k) { o[k] = saisies[k].value; });
+      ok.disabled = true;
+      retour.className = 'retour';
+      retour.textContent = 'Enregistrement…';
+      serveur('consoleModifierGroupe', [g.nom, o], function (msg) { toast(msg); charger(); }, function (e) {
+        ok.disabled = false;
+        retour.className = 'retour erreur';
+        retour.textContent = messageErreur(e);
+      });
+    });
+    a2.appendChild(ok);
+    a2.appendChild(retour);
+    f.appendChild(a2);
+    modifier.addEventListener('click', function () { f.hidden = !f.hidden; modifier.textContent = f.hidden ? 'Modifier la fiche' : 'Fermer sans enregistrer'; });
+    c.appendChild(f);
+    return c;
+  }
+
+  function afficherFichesGroupes(d) {
+    var lectures = d.lectures || [];
+    compteur('compteur-groupes', lectures.filter(function (l) { return l.etat === 'prête' || l.etat === 'échec'; }).length);
+    var zone = document.getElementById('lectures');
+    zone.replaceChildren();
+    lectures.forEach(function (l) { zone.appendChild(carteLecture(l)); });
+    var liste = document.getElementById('fichesGroupes');
+    liste.replaceChildren();
+    if (!(d.fiches || []).length) liste.appendChild(el('p', 'note', 'Aucun groupe pour le moment.'));
+    (d.fiches || []).forEach(function (g) { liste.appendChild(carteFicheGroupe(g)); });
+  }
+
   // ── Appels conseillés ──────────────────────────────────────────
   function afficherAppels(appels) {
     var zone = document.getElementById('appels');
@@ -1173,6 +1408,30 @@
     chercherFiches(document.getElementById('rechercheFiche').value, false);
   });
   document.getElementById('tuile-fiches').addEventListener('click', function () { filtreGroupe = ''; montrer('avancement'); });
+  document.getElementById('formDossier').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var nom = document.getElementById('nomGroupe');
+    var lien = document.getElementById('lienDossier');
+    var retour = document.getElementById('retourDossier');
+    var b = document.getElementById('btnDossier');
+    var manque = !nom.value.trim() ? 'Indiquez le nom du groupe.' : !/^https:\/\//i.test(lien.value.trim()) ? 'Collez le lien complet du dossier, qui commence par https://' : '';
+    if (manque) { retour.className = 'retour erreur'; retour.textContent = manque; return; }
+    b.disabled = true;
+    retour.className = 'retour';
+    retour.textContent = 'Envoi…';
+    serveur('consoleLireDossier', [nom.value, lien.value.trim(), ''], function (msg) {
+      b.disabled = false;
+      nom.value = '';
+      lien.value = '';
+      retour.textContent = '';
+      toast(msg);
+      charger();
+    }, function (e) {
+      b.disabled = false;
+      retour.className = 'retour erreur';
+      retour.textContent = messageErreur(e);
+    });
+  });
   document.getElementById('btnActualiser').addEventListener('click', charger);
   document.getElementById('agentActif').addEventListener('change', function () {
     var b = this;
