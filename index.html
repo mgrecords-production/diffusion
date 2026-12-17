@@ -159,6 +159,9 @@
   .champs input, .champs select { margin-top: 4px; font-size: 15px; font-weight: 400; min-height: 44px; }
   nav { scrollbar-width: none; }
   nav::-webkit-scrollbar { display: none; }
+  .comparaison { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .comparaison > div { border: 2px solid var(--ligne); border-radius: 16px; padding: 10px 14px; }
+  .comparaison strong { display: block; margin-bottom: 4px; }
   .doute { background: var(--moutarde-clair); color: var(--moutarde-texte); border-radius: 14px; padding: 8px 14px; font-size: 13.5px; font-weight: 600; }
   .recherche { display: flex; gap: 10px; flex-wrap: wrap; }
   .recherche input { flex: 1; min-width: 200px; }
@@ -225,6 +228,7 @@
     .controle { grid-template-columns: 1fr; }
     .frise { grid-template-columns: repeat(2, 1fr); }
     .appel { grid-template-columns: 1fr; }
+    .comparaison { grid-template-columns: 1fr; }
     .numero { grid-row: auto; grid-column: 1; justify-self: start; }
     .affiche { padding: 18px; }
     .rang .n { min-width: 50px; font-size: 21px; }
@@ -285,6 +289,12 @@
       <button type="button" id="tuile-appels" class="tuile peche"><svg class="icone"><use href="#i-tel"/></svg><span class="n" id="n-appels">0</span><span class="lib" id="l-appels">appel conseillé</span></button>
       <button type="button" id="tuile-dates" class="tuile moutarde"><svg class="icone"><use href="#i-date"/></svg><span class="n" id="n-dates">0</span><span class="lib" id="l-dates">date à confirmer</span></button>
       <button type="button" id="tuile-fiches" class="tuile bleu"><svg class="icone"><use href="#i-crayon"/></svg><span class="n" id="n-fiches">0</span><span class="lib" id="l-fiches">fiche à compléter</span></button>
+    </div>
+
+    <div id="organisateurs" hidden>
+      <h2>Organisateurs à vérifier</h2>
+      <p class="intro">Ces organisateurs viennent d’un devis et ressemblent à une fiche que l’agent connaît déjà. Dites-lui s’il s’agit du même contact : rien n’est créé sans votre réponse.</p>
+      <div id="listeOrganisateurs"></div>
     </div>
 
     <div class="controle">
@@ -603,6 +613,7 @@
     afficherFile(d.elements);
     afficherAppels(d.appels || []);
     afficherDates(dates);
+    afficherOrganisateurs(d.organisateurs || []);
     afficherFichesGroupes(d);
     afficherAvancement();
   }
@@ -955,6 +966,51 @@
     liste.replaceChildren();
     if (!d.confirmees.length) liste.appendChild(el('p', 'note', 'Aucune date confirmée à venir.'));
     d.confirmees.concat(d.annulees).forEach(function (p) { liste.appendChild(ligneDate(p)); });
+  }
+
+  // Organisateurs venus d’un devis qui ressemblent à une fiche existante : l’équipe tranche.
+  function afficherOrganisateurs(liste) {
+    document.getElementById('organisateurs').hidden = !liste.length;
+    var zone = document.getElementById('listeOrganisateurs');
+    zone.replaceChildren();
+    liste.forEach(function (o) { zone.appendChild(carteOrganisateur(o)); });
+  }
+  function carteOrganisateur(o) {
+    var c = el('article', 'appel');
+    c.appendChild(el('h3', null, 'Doublon possible : ' + o.structure));
+    var raison = el('div', 'raison');
+    raison.appendChild(icone('alerte'));
+    raison.appendChild(el('span', null, 'Raison : ' + o.raison + '.' + (o.signaleLe ? ' Signalé le ' + o.signaleLe + '.' : '')));
+    c.appendChild(raison);
+    var comp = el('div', 'comparaison');
+    var devis = el('div');
+    devis.appendChild(el('strong', null, 'Sur le devis ' + o.groupe + ' ' + o.cle + (o.dateDevis ? ' du ' + o.dateDevis : '')));
+    [o.structure, o.representant, o.ville, o.email, [o.lieu, o.datePrestation].filter(Boolean).join(', ')].filter(Boolean)
+      .forEach(function (l) { devis.appendChild(el('div', 'meta', l)); });
+    comp.appendChild(devis);
+    var fiche = el('div');
+    fiche.appendChild(el('strong', null, 'Fiche déjà connue'));
+    if (o.candidat) {
+      [o.candidat.qui, o.candidat.ville, o.candidat.email, o.candidat.statut ? 'Statut : ' + o.candidat.statut : '', o.candidat.id].filter(Boolean)
+        .forEach(function (l) { fiche.appendChild(el('div', 'meta', l)); });
+    } else fiche.appendChild(el('div', 'meta', 'Cette fiche n’existe plus dans l’onglet Contacts.'));
+    comp.appendChild(fiche);
+    c.appendChild(comp);
+    var actions = el('div', 'actions');
+    var meme = bouton('C’est le même contact', 'principal');
+    var autre = bouton('Ce sont deux contacts', null);
+    meme.disabled = !o.candidat;
+    meme.addEventListener('click', function () {
+      action('consoleOrganisateur', [o.cle, 'meme'], function () { meme.disabled = autre.disabled = true; });
+    });
+    autre.addEventListener('click', function () {
+      if (!window.confirm('Créer une nouvelle fiche pour ' + o.structure + ' ? Elle sera « En discussion », sans newsletter.')) return;
+      action('consoleOrganisateur', [o.cle, 'nouveau'], function () { meme.disabled = autre.disabled = true; });
+    });
+    actions.appendChild(meme);
+    actions.appendChild(autre);
+    c.appendChild(actions);
+    return c;
   }
 
   function chercherFiches(texte, ouvrirSeule) {
