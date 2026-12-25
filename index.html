@@ -1462,6 +1462,7 @@
     var entete = el('div', 'entete');
     entete.appendChild(el('span', 'puce', e.type));
     entete.appendChild(el('span', 'puce ' + classeStatut(e.statut), e.statut));
+    if (e.memeIA) entete.appendChild(el('span', 'puce s-alerte', '⚠ Même IA'));
     entete.appendChild(el('span', 'dest', e.destinataire || '(sans destinataire)'));
     if (e.groupe) entete.appendChild(el('span', 'meta', 'Groupe : ' + e.groupe));
     entete.appendChild(el('span', 'meta', e.creeLe));
@@ -1488,6 +1489,8 @@
       proposee.appendChild(bDates);
       c.appendChild(proposee);
     }
+
+    if (e.memeIA) c.appendChild(el('div', 'conseil', '⚠ La même IA a écrit et relu ce mail, car l’autre n’était pas disponible. Relisez-le de plus près.'));
 
     if (e.infos) {
       var infos = el('div', 'infos');
