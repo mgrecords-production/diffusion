@@ -203,6 +203,11 @@
   details { margin-top: 10px; border-top: 1px dashed var(--ligne); padding-top: 8px; }
   summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--doux); }
   pre { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 13px; background: var(--lin); border-radius: 12px; padding: 10px 12px; margin: 8px 0 0; }
+  .etapes { margin: 0; padding-left: 22px; }
+  .etapes li + li { margin-top: 8px; }
+  .etat-ia { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-weight: 700; }
+  .modele-ia { border-top: 1px solid var(--ligne); margin-top: 12px; padding-top: 12px; overflow-wrap: anywhere; }
+  .essai-ia { white-space: pre-wrap; background: var(--lin); border-radius: 16px; padding: 12px 14px; margin-top: 10px; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
   .consigne { display: none; margin-top: 10px; }
   .consigne.ouverte { display: block; }
@@ -278,6 +283,7 @@
   <button id="onglet-dates" type="button" role="tab" aria-selected="false" aria-controls="vue-dates">Dates<span id="compteur-dates" class="compteur" hidden></span></button>
   <button id="onglet-groupes" type="button" role="tab" aria-selected="false" aria-controls="vue-groupes">Groupes<span id="compteur-groupes" class="compteur" hidden></span></button>
   <button id="onglet-avancement" type="button" role="tab" aria-selected="false" aria-controls="vue-avancement">Avancement</button>
+  <button id="onglet-ia" type="button" role="tab" aria-selected="false" aria-controls="vue-ia">IA<span id="compteur-ia" class="compteur" hidden></span></button>
 </nav>
 <main id="application" hidden>
   <!-- ── Accueil ── -->
@@ -397,6 +403,22 @@
       </div>
     </div>
   </section>
+
+  <!-- ── IA ── -->
+  <section id="vue-ia" role="tabpanel" aria-labelledby="onglet-ia" hidden>
+    <h2>Les IA de l’agent</h2>
+    <p class="intro">Ce sont elles qui écrivent et relisent les mails. Si l’une tombe en panne, une autre prend le relais. Si tout est en panne, changez-en ici : trois clics suffisent.</p>
+    <div id="etatsIA"><p class="vide">Chargement…</p></div>
+    <h2>Ajouter une IA</h2>
+    <p class="intro">Utile si une IA disparaît pour de bon.</p>
+    <div class="carte">
+      <ol class="etapes">
+        <li>Créez une clé gratuite sur le site d’une IA : <span id="inscriptionsIA"></span></li>
+        <li>Dans le classeur QG diffusion, ouvrez le menu <strong>Magma Diffusion &gt; Enregistrer une clé d’IA…</strong> et collez-y la clé. Ne l’envoyez jamais par mail ni par message.</li>
+        <li>Revenez ici, cliquez sur « Actualiser », puis sur « Choisir un modèle » pour cette IA.</li>
+      </ol>
+    </div>
+  </section>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -404,7 +426,7 @@
   'use strict';
   // Toutes les données sont insérées avec textContent / value : aucun contenu reçu n’est interprété comme du HTML.
   var STATUTS_ACTIFS = ['À valider', 'À valider ⚠', 'Bloqué', 'Erreur', 'À refaire'];
-  var VUES = ['accueil', 'file', 'appels', 'dates', 'groupes', 'avancement'];
+  var VUES = ['accueil', 'file', 'appels', 'dates', 'groupes', 'avancement', 'ia'];
   var ETAPES = [
     { cle: 'prospecter', lib: 'À prospecter', exp: 'pas encore écrit', couleur: '#D8D2C6' },
     { cle: 'contact', lib: 'Premier contact', exp: 'en attente de réponse', couleur: '#F2A945' },
@@ -602,6 +624,15 @@
     var bandeaux = document.getElementById('bandeaux');
     bandeaux.replaceChildren();
     if (s.configuration.length) bandeaux.appendChild(bandeau('alerte', 'Configuration à compléter', s.configuration));
+    var utilisables = (s.etatsIA || []).filter(function (x) { return x.cle && x.modele; });
+    if (utilisables.length && utilisables.every(function (x) { return x.etat === 'panne'; })) {
+      var arret = bandeau('erreur', 'L’agent ne peut plus écrire : aucune IA ne répond.', utilisables.map(function (x) { return nomIA(x.nom) + ' : ' + x.raison + '.'; }));
+      var versIA = el('button', null, 'Changer d’IA');
+      versIA.type = 'button';
+      versIA.addEventListener('click', function () { montrer('ia'); });
+      arret.appendChild(versIA);
+      bandeaux.appendChild(arret);
+    }
     if (s.ia.length === 1) bandeaux.appendChild(bandeau('alerte', 'Une seule IA configurée (' + s.ia[0] + ') : ajoutez-en une deuxième pour que la relecture soit faite par une IA différente de la rédaction.'));
     var t = s.temps || {};
     if (t.cycles && t.minutes >= t.limite * 0.8) bandeaux.appendChild(bandeau('alerte', 'L’agent a utilisé ' + t.minutes + ' des ' + t.limite + ' minutes que Google lui accorde par jour. À la limite, il s’arrête tout seul et reprend le lendemain. Si cela se répète, réduisez PROSPECTIONS_PAR_JOUR ou HEURES_ACTIVITE dans l’onglet Réglages.'));
@@ -616,6 +647,7 @@
     afficherOrganisateurs(d.organisateurs || []);
     afficherFichesGroupes(d);
     afficherAvancement();
+    afficherIA(s.etatsIA || []);
   }
 
   function tuile(nom, n, libelle) {
@@ -1237,6 +1269,105 @@
     liste.replaceChildren();
     if (!(d.fiches || []).length) liste.appendChild(el('p', 'note', 'Aucun groupe pour le moment.'));
     (d.fiches || []).forEach(function (g) { liste.appendChild(carteFicheGroupe(g)); });
+  }
+
+  // ── IA ─────────────────────────────────────────────────────────
+  var NOMS_IA = { mistral: 'Mistral', gemini: 'Gemini (Google)', groq: 'Groq', openrouter: 'OpenRouter' };
+  function nomIA(n) { return NOMS_IA[n] || n; }
+
+  function afficherIA(etats) {
+    var avecCle = etats.filter(function (x) { return x.cle; });
+    var prets = avecCle.filter(function (x) { return x.modele; });
+    compteur('compteur-ia', prets.every(function (x) { return x.etat === 'panne'; }) ? prets.length : 0); // alerte seulement si plus rien ne marche
+    var zone = document.getElementById('etatsIA');
+    zone.replaceChildren();
+    if (!avecCle.length) zone.appendChild(el('p', 'note', 'Aucune clé d’IA enregistrée : suivez les étapes ci-dessous.'));
+    avecCle.forEach(function (x) { zone.appendChild(carteIA(x)); });
+    var liens = document.getElementById('inscriptionsIA');
+    liens.replaceChildren();
+    etats.filter(function (x) { return !x.cle; }).forEach(function (x, i) {
+      if (i) liens.appendChild(document.createTextNode(', '));
+      var a = el('a', null, nomIA(x.nom));
+      a.href = x.inscription;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      liens.appendChild(a);
+      if (x.nom === 'groq') liens.appendChild(document.createTextNode(' (rien à voir avec Grok, l’IA d’Elon Musk)'));
+    });
+    if (!liens.childNodes.length) liens.textContent = 'toutes les IA prévues ont déjà une clé ; vous pouvez en remplacer une.';
+  }
+
+  function carteIA(x) {
+    var c = el('article', 'carte');
+    c.appendChild(el('h3', null, nomIA(x.nom)));
+    var e = el('p', 'etat-ia');
+    e.appendChild(icone(x.etat === 'ok' ? 'ok' : 'alerte'));
+    e.appendChild(el('span', null, !x.modele ? 'Aucun modèle choisi' : x.etat === 'ok' ? (x.secours ? 'Marche, avec un modèle de secours' : 'Marche') : x.etat === 'panne' ? 'En panne depuis le ' + x.depuis : 'Pas encore utilisée'));
+    c.appendChild(e);
+    if (x.raison) c.appendChild(el('p', 'note', 'Raison : ' + x.raison + '.'));
+    if (x.modele) c.appendChild(el('p', 'note', 'Modèle choisi : ' + x.modele + (x.secours ? '. Il ne répond plus ; l’agent utilise ' + x.secours + ' à la place.' : '')));
+    if (x.nom === 'mistral') { c.appendChild(el('p', 'note', 'Mistral est payant : il faut acheter des crédits sur son site pour s’en servir.')); return c; }
+    var actions = el('div', 'actions');
+    var b = el('button', null, 'Choisir un modèle');
+    b.type = 'button';
+    var retour = el('span', 'retour');
+    retour.setAttribute('role', 'status');
+    actions.appendChild(b);
+    actions.appendChild(retour);
+    c.appendChild(actions);
+    var liste = el('div');
+    c.appendChild(liste);
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      retour.className = 'retour';
+      retour.textContent = 'Recherche des modèles gratuits…';
+      serveur('consoleModelesIA', [x.nom], function (modeles) {
+        b.disabled = false;
+        retour.textContent = modeles.length ? modeles.length + ' ' + accord(modeles.length, 'modèle gratuit', 'modèles gratuits') + ' en ce moment' : 'Aucun modèle gratuit en ce moment.';
+        liste.replaceChildren();
+        modeles.forEach(function (m) { liste.appendChild(ligneModele(x, m)); });
+      }, function (err) { b.disabled = false; retour.className = 'retour erreur'; retour.textContent = messageErreur(err); });
+    });
+    return c;
+  }
+
+  function ligneModele(x, m) {
+    var l = el('div', 'modele-ia');
+    l.appendChild(el('strong', null, m.id));
+    l.appendChild(el('div', 'note', 'Entreprise : ' + m.entreprise + (m.actuel ? ' · choisi en ce moment' : '')));
+    var actions = el('div', 'actions');
+    var essai = el('button', null, 'Essayer');
+    essai.type = 'button';
+    var retour = el('span', 'retour');
+    retour.setAttribute('role', 'status');
+    actions.appendChild(essai);
+    actions.appendChild(retour);
+    l.appendChild(actions);
+    var resultat = el('div');
+    l.appendChild(resultat);
+    essai.addEventListener('click', function () {
+      essai.disabled = true;
+      resultat.replaceChildren();
+      retour.className = 'retour';
+      retour.textContent = 'Essai en cours, jusqu’à une minute…';
+      serveur('consoleEssayerIA', [x.nom, m.id], function (r) {
+        essai.disabled = false;
+        retour.className = 'retour ' + (r.ok ? 'ok' : 'erreur');
+        retour.textContent = r.message;
+        if (r.texte) resultat.appendChild(el('div', 'essai-ia', r.texte));
+        if (!r.ok || m.actuel) return;
+        var utiliser = el('button', 'principal', 'Utiliser cette IA');
+        utiliser.type = 'button';
+        var pied = el('div', 'actions');
+        pied.appendChild(utiliser);
+        resultat.appendChild(pied);
+        utiliser.addEventListener('click', function () {
+          if (!window.confirm('Utiliser ' + m.id + ' ? L’agent lui enverra ce qu’il faut pour écrire les mails : la fiche du contact, celle du groupe et les messages reçus. Entreprise : ' + m.entreprise + '.')) return;
+          action('consoleUtiliserIA', [x.nom, m.id], function () { utiliser.disabled = true; });
+        });
+      }, function (err) { essai.disabled = false; retour.className = 'retour erreur'; retour.textContent = messageErreur(err); });
+    });
+    return l;
   }
 
   // ── Appels conseillés ──────────────────────────────────────────

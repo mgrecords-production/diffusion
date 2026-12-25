@@ -372,7 +372,9 @@
     <input class="recherche" id="recherche" type="search" placeholder="Tapez un mot : mot de passe, erreur, refaire…" aria-label="Chercher dans les réponses">
     <div id="faq">
       <details><summary>Rien de nouveau depuis un moment</summary><p>Vérifiez sur l’accueil que l’agent est actif. Il ne tourne que de 7 h à 21 h. Sinon, cliquez sur « Lancer un cycle maintenant ».</p></details>
-      <details><summary>Le message « Aucune IA disponible »</summary><p>Les offres gratuites sont parfois saturées. L’agent réessaie tout seul aux passages suivants.</p></details>
+      <details><summary>Le message « Aucune IA disponible »</summary><p>Les offres gratuites sont parfois saturées. L’agent réessaie tout seul aux passages suivants. Si cela dure plus d’une journée, changez d’IA : voir juste en dessous.</p></details>
+      <details><summary>Changer d’IA quand tout est en panne</summary><p>Dans la console, onglet « IA » : cliquez sur « Choisir un modèle », puis sur « Essayer ». L’IA écrit un mail inventé. Si son français vous convient, cliquez sur « Utiliser cette IA ». C’est gratuit et réversible.</p></details>
+      <details><summary>Une IA a disparu pour de bon</summary><p>Créez une clé gratuite chez une autre IA (les liens sont en bas de l’onglet « IA »), puis collez-la dans le classeur, menu « Magma Diffusion &gt; Enregistrer une clé d’IA… ». N’envoyez jamais une clé par mail ni par message.</p></details>
       <details><summary>Un mail « Erreur » ou « Bloqué »</summary><p>Lisez la raison dans son rapport, corrigez la fiche concernée dans le classeur ou dans l’onglet Groupes, puis « Refaire avec une consigne ».</p></details>
       <details><summary>Un mail reste « À refaire »</summary><p>L’agent le reprend à chaque passage ; les IA gratuites sont parfois lentes. S’il y est encore le lendemain, prévenez Charles.</p></details>
       <details><summary>Le signe ⚠ sur un mail</summary><p>Un point à vérifier avant de valider : il est expliqué dans le rapport du mail.</p></details>
@@ -469,7 +471,9 @@
         var b = el('div', 'barre-avancement');
         [['var(--gris-etape)', 40], ['var(--moutarde)', 30], ['var(--peche)', 18], ['var(--bleu)', 12]].forEach(function (x) { var s = el('span'); s.style.background = x[0]; s.style.width = x[1] + '%'; b.appendChild(s); });
         m.appendChild(b); m.appendChild(ligne('À contacter · Contacté · En discussion · Programmé'));
-      } }
+      } },
+    { nom: 'IA', titre: 'Les IA qui écrivent', points: ['L’état de chaque IA : elle marche, ou elle est en panne, et pourquoi.', 'Si un modèle tombe en panne, l’agent en essaie un autre tout seul.', 'Pour en changer vous-même : « Choisir un modèle », « Essayer », lisez le mail inventé, puis « Utiliser cette IA ».'],
+      maquette: function (m) { m.appendChild(ligne('OpenRouter · Marche', 'Choisir un modèle')); m.appendChild(ligne('Modèle Exemple · essai réussi', 'Utiliser cette IA', true)); } }
   ];
   var barreOnglets = document.getElementById('ongletsConsole');
   var boutonsOnglets = ONGLETS.map(function (o, i) {
