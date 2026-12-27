@@ -694,6 +694,8 @@
       ? 'Mode test : tout part vers votre adresse de test, jamais vers les contacts (sauf les adresses de rodage de l’équipe).'
       : 'Production : les mails validés partent vers les contacts.');
     garantie(true, 'Au plus ' + s.plafond + ' envois par jour, de ' + (s.heuresEnvoi || '9-18').replace('-', ' h à ') + ' h, et au plus ' + s.prospectionsParJour + ' premiers contacts préparés par jour.');
+    if (s.demarchagesParJour !== '') garantie(true, 'Démarrage progressif : au plus ' + s.demarchagesParJour + ' démarchages réels par jour. Les mails validés en plus partent les jours suivants.');
+    if (s.gmailEnAttente) garantie(true, '⏸ Les démarchages vers des adresses Gmail attendent, pour ne pas finir en spam. Les réponses et les relances partent normalement.');
     garantie(true, 'Chaque mail est relu par une seconde IA et un correcteur ; l’agent n’invente ni fait, ni lien, ni promesse.');
   }
 
@@ -1463,6 +1465,7 @@
     entete.appendChild(el('span', 'puce', e.type));
     entete.appendChild(el('span', 'puce ' + classeStatut(e.statut), e.statut));
     if (e.memeIA) entete.appendChild(el('span', 'puce s-alerte', '⚠ Même IA'));
+    if (e.gmailEnAttente) entete.appendChild(el('span', 'puce s-alerte', '⏸ Gmail en attente'));
     entete.appendChild(el('span', 'dest', e.destinataire || '(sans destinataire)'));
     if (e.groupe) entete.appendChild(el('span', 'meta', 'Groupe : ' + e.groupe));
     entete.appendChild(el('span', 'meta', e.creeLe));
@@ -1491,6 +1494,8 @@
     }
 
     if (e.memeIA) c.appendChild(el('div', 'conseil', '⚠ La même IA a écrit et relu ce mail, car l’autre n’était pas disponible. Relisez-le de plus près.'));
+
+    if (e.gmailEnAttente) c.appendChild(el('div', 'conseil', '⏸ Adresse Gmail : en envoi réel, ce mail attendra que l’adresse de diffusion soit mieux connue de Gmail. Commencez plutôt par les autres.'));
 
     if (e.infos) {
       var infos = el('div', 'infos');
