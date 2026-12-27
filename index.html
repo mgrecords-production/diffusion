@@ -3,10 +3,17 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<title>Magma Diffusion</title>
+<title>Diffusion MGR</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/diffusion-logo-192.png">
+<link rel="apple-touch-icon" href="icones/diffusion-apple-180.png">
+<meta name="theme-color" content="#1B2436">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diffusion">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Outfit:wght@400;500;600;700&display=swap">
@@ -227,9 +234,34 @@
   .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20; max-width: min(92vw, 580px); background: var(--prusse); color: var(--lin); padding: 12px 20px; border-radius: 16px; box-shadow: 0 10px 28px rgba(27, 36, 54, .3); font-weight: 500; }
   .toast.erreur { background: var(--peche-texte); }
 
+  #vue-reglages select { width: 100%; max-width: 440px; }
+  #vue-reglages .etapes { margin-top: 14px; }
+  nav .icone, #btnPlus { display: none; }
+  .installer { display: flex; gap: 14px; align-items: flex-start; margin-top: 30px; }
+  .installer .icone { width: 28px; height: 28px; margin-top: 2px; }
+  .installer h3 { font-size: 21px; margin-bottom: 6px; }
+  .installer p { margin: 0 0 10px; }
+
   @media (max-width: 760px) {
-    header, nav { padding-left: 14px; padding-right: 14px; }
-    main { padding: 4px 14px 70px; }
+    header { padding: calc(12px + env(safe-area-inset-top)) 14px 12px; }
+    main { padding: 4px 14px calc(110px + env(safe-area-inset-bottom)); }
+    /* Sur téléphone, les onglets passent en bas de l’écran, sous le pouce ; les moins courants se rangent derrière « Plus ». */
+    nav { position: fixed; top: auto; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; overflow: visible;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--carte); border-top: 1px solid var(--ligne); border-bottom: none; box-shadow: 0 -4px 18px rgba(27, 36, 54, .08); }
+    nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 54px; padding: 6px 2px; border-radius: 14px; font-size: 12px; }
+    nav .icone, #btnPlus { display: flex; }
+    nav .icone { display: block; }
+    nav .rare { display: none; order: 1; }
+    nav > button { order: 2; }
+    nav.ouvert { grid-template-columns: repeat(20, 1fr); }
+    nav.ouvert > button { grid-column: span 4; }
+    nav.ouvert > .rare { display: flex; order: 1; grid-column: span 5; background: var(--lin); }
+    nav.ouvert > .rare[aria-selected="true"] { background: var(--prusse); }
+    #btnPlus.actif { background: var(--prusse); color: var(--lin); }
+    nav .compteur { position: absolute; top: 2px; right: 50%; transform: translateX(26px); margin: 0; min-width: 20px; padding: 0 5px; font-size: 11.5px; }
+    .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    /* En dessous de 16 px, l’iPhone agrandit la page dès qu’on touche un champ. */
+    input[type=text], input[type=password], input[type=date], input[type=time], input[type=email], textarea, select, .champs input, .champs select { font-size: 16px; }
     .controle { grid-template-columns: 1fr; }
     .frise { grid-template-columns: repeat(2, 1fr); }
     .appel { grid-template-columns: 1fr; }
@@ -246,6 +278,13 @@
   <symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
   <symbol id="i-date" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 14.5l2 2 4-4"/></symbol>
   <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-maison" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></symbol>
+  <symbol id="i-groupe" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-courbe" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-4 3 2 5-6"/></symbol>
+  <symbol id="i-ia" viewBox="0 0 24 24"><path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/></symbol>
+  <symbol id="i-reglage" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></symbol>
+  <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
   <symbol id="i-alerte" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
 </svg>
@@ -277,13 +316,15 @@
   </form>
 </div>
 <nav id="navigation" role="tablist" aria-label="Sections" hidden>
-  <button id="onglet-accueil" type="button" role="tab" aria-selected="true" aria-controls="vue-accueil">Accueil</button>
-  <button id="onglet-file" type="button" role="tab" aria-selected="false" aria-controls="vue-file">À valider<span id="compteur-file" class="compteur" hidden></span></button>
-  <button id="onglet-appels" type="button" role="tab" aria-selected="false" aria-controls="vue-appels">Appels<span id="compteur-appels" class="compteur" hidden></span></button>
-  <button id="onglet-dates" type="button" role="tab" aria-selected="false" aria-controls="vue-dates">Dates<span id="compteur-dates" class="compteur" hidden></span></button>
-  <button id="onglet-groupes" type="button" role="tab" aria-selected="false" aria-controls="vue-groupes">Groupes<span id="compteur-groupes" class="compteur" hidden></span></button>
-  <button id="onglet-avancement" type="button" role="tab" aria-selected="false" aria-controls="vue-avancement">Avancement</button>
-  <button id="onglet-ia" type="button" role="tab" aria-selected="false" aria-controls="vue-ia">IA<span id="compteur-ia" class="compteur" hidden></span></button>
+  <button id="onglet-accueil" type="button" role="tab" aria-selected="true" aria-controls="vue-accueil"><svg class="icone" aria-hidden="true"><use href="#i-maison"/></svg>Accueil</button>
+  <button id="onglet-file" type="button" role="tab" aria-selected="false" aria-controls="vue-file"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg>À valider<span id="compteur-file" class="compteur" hidden></span></button>
+  <button id="onglet-appels" type="button" role="tab" aria-selected="false" aria-controls="vue-appels"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>Appels<span id="compteur-appels" class="compteur" hidden></span></button>
+  <button id="onglet-dates" type="button" role="tab" aria-selected="false" aria-controls="vue-dates"><svg class="icone" aria-hidden="true"><use href="#i-date"/></svg>Dates<span id="compteur-dates" class="compteur" hidden></span></button>
+  <button id="onglet-groupes" class="rare" type="button" role="tab" aria-selected="false" aria-controls="vue-groupes"><svg class="icone" aria-hidden="true"><use href="#i-groupe"/></svg>Groupes<span id="compteur-groupes" class="compteur" hidden></span></button>
+  <button id="onglet-avancement" class="rare" type="button" role="tab" aria-selected="false" aria-controls="vue-avancement"><svg class="icone" aria-hidden="true"><use href="#i-courbe"/></svg>Avancement</button>
+  <button id="onglet-ia" class="rare" type="button" role="tab" aria-selected="false" aria-controls="vue-ia"><svg class="icone" aria-hidden="true"><use href="#i-ia"/></svg>IA<span id="compteur-ia" class="compteur" hidden></span></button>
+  <button id="onglet-reglages" class="rare" type="button" role="tab" aria-selected="false" aria-controls="vue-reglages"><svg class="icone" aria-hidden="true"><use href="#i-reglage"/></svg>Réglages</button>
+  <button id="btnPlus" type="button" aria-expanded="false"><svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg>Plus<span id="compteur-plus" class="compteur" hidden></span></button>
 </nav>
 <main id="application" hidden>
   <!-- ── Accueil ── -->
@@ -334,6 +375,15 @@
       <span class="aide" id="aideCycle">Sinon, l’agent tourne tout seul toutes les 15 minutes.</span>
     </div>
     <p class="aide" id="tempsGoogle"></p>
+
+    <div id="installer" class="carte installer" hidden>
+      <svg class="icone" aria-hidden="true"><use href="#i-mobile"/></svg>
+      <div>
+        <h3>Sur votre téléphone</h3>
+        <p id="texteInstaller"></p>
+        <button id="btnInstaller" class="principal" type="button" hidden>Installer l’application</button>
+      </div>
+    </div>
   </section>
 
   <!-- ── À valider ── -->
@@ -419,6 +469,16 @@
       </ol>
     </div>
   </section>
+
+  <!-- ── Réglages ── -->
+  <section id="vue-reglages" role="tabpanel" aria-labelledby="onglet-reglages" hidden>
+    <h2>Mode d’envoi</h2>
+    <div class="carte" id="reglageMode"><p class="vide">Chargement…</p></div>
+    <h2>Rythme du démarchage</h2>
+    <div class="carte" id="reglageRythme"><p class="vide">Chargement…</p></div>
+    <h2>Mes mails arrivent-ils en spam ?</h2>
+    <div class="carte" id="reglageEssai"><p class="vide">Chargement…</p></div>
+  </section>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -426,7 +486,7 @@
   'use strict';
   // Toutes les données sont insérées avec textContent / value : aucun contenu reçu n’est interprété comme du HTML.
   var STATUTS_ACTIFS = ['À valider', 'À valider ⚠', 'Bloqué', 'Erreur', 'À refaire'];
-  var VUES = ['accueil', 'file', 'appels', 'dates', 'groupes', 'avancement', 'ia'];
+  var VUES = ['accueil', 'file', 'appels', 'dates', 'groupes', 'avancement', 'ia', 'reglages'];
   var ETAPES = [
     { cle: 'prospecter', lib: 'À prospecter', exp: 'pas encore écrit', couleur: '#D8D2C6' },
     { cle: 'contact', lib: 'Premier contact', exp: 'en attente de réponse', couleur: '#F2A945' },
@@ -571,7 +631,13 @@
       document.getElementById('vue-' + v).hidden = v !== vue;
       document.getElementById('onglet-' + v).setAttribute('aria-selected', v === vue ? 'true' : 'false');
     });
+    menuPlus(false);
+    document.getElementById('btnPlus').classList.toggle('actif', document.getElementById('onglet-' + vue).classList.contains('rare'));
     window.scrollTo(0, 0);
+  }
+  function menuPlus(ouvert) {
+    document.getElementById('navigation').classList.toggle('ouvert', ouvert);
+    document.getElementById('btnPlus').setAttribute('aria-expanded', ouvert ? 'true' : 'false');
   }
 
   // Appel au serveur avec retour visible ; recharge les données ensuite.
@@ -596,6 +662,11 @@
     var c = document.getElementById(id);
     c.textContent = n;
     c.hidden = !n;
+  }
+
+  // Sur téléphone, « Plus » porte le total des onglets qu’il cache.
+  function compteurPlus() {
+    compteur('compteur-plus', ['groupes', 'ia'].reduce(function (n, v) { return n + (Number(document.getElementById('compteur-' + v).textContent) || 0); }, 0));
   }
 
   function afficher(d) {
@@ -648,6 +719,8 @@
     afficherFichesGroupes(d);
     afficherAvancement();
     afficherIA(s.etatsIA || []);
+    afficherReglages(s);
+    compteurPlus();
   }
 
   function tuile(nom, n, libelle) {
@@ -1273,6 +1346,94 @@
     (d.fiches || []).forEach(function (g) { liste.appendChild(carteFicheGroupe(g)); });
   }
 
+  // ── Réglages ───────────────────────────────────────────────────
+  function champReglage(titre, champ) {
+    var l = el('label', 'champ', titre);
+    l.htmlFor = champ.id;
+    var d = el('div');
+    d.appendChild(l);
+    d.appendChild(champ);
+    return d;
+  }
+  function boutonReglage(zone, texte, classe, faire) {
+    var pied = el('div', 'actions');
+    var b = bouton(texte, classe);
+    b.addEventListener('click', function () { faire(b); });
+    pied.appendChild(b);
+    zone.appendChild(pied);
+    return b;
+  }
+
+  function afficherReglages(s) {
+    // Mode d’envoi
+    var m = document.getElementById('reglageMode');
+    m.replaceChildren();
+    if (s.modeTest) {
+      m.appendChild(el('h3', null, 'En ce moment : mode test'));
+      m.appendChild(el('p', 'note', 'Tout part vers ' + s.emailTest + '. Aucun organisateur ne reçoit rien.'));
+      m.appendChild(el('p', 'note', 'En envoi réel, chaque mail que vous validez part à l’organisateur. Un mail envoyé ne se rattrape pas. L’agent réécrira les mails que vous aviez validés en mode test.'));
+      var mot = el('input');
+      mot.type = 'text';
+      mot.id = 'motEnvoiReel';
+      mot.autocomplete = 'off';
+      m.appendChild(champReglage('Pour confirmer, écrivez OUI', mot));
+      var b = boutonReglage(m, 'Passer en envoi réel', 'danger', function (x) { action('consoleMode', [true, mot.value], function () { x.disabled = true; }); });
+      b.disabled = true;
+      mot.addEventListener('input', function () { b.disabled = mot.value.trim().toUpperCase() !== 'OUI'; });
+    } else {
+      m.appendChild(el('h3', null, 'En ce moment : envoi réel'));
+      m.appendChild(el('p', 'note', 'Les mails que vous validez partent aux organisateurs, de ' + (s.heuresEnvoi || '9-18').replace('-', ' h à ') + ' h.'));
+      m.appendChild(el('p', 'note', 'Un doute ? Revenez en mode test : plus rien ne part aux organisateurs, et les mails validés mais pas encore partis redeviennent « À valider ».'));
+      boutonReglage(m, 'Revenir en mode test', 'principal', function (x) { action('consoleMode', [false], function () { x.disabled = true; }); });
+    }
+
+    // Rythme
+    var r = document.getElementById('reglageRythme');
+    r.replaceChildren();
+    var actuel = Number(s.demarchagesParJour) || 0;
+    if (!actuel) r.appendChild(el('p', 'note', 'Aucune limite particulière pour l’instant : seul le plafond général de ' + s.plafond + ' envois par jour s’applique.'));
+    var nombre = el('select');
+    nombre.id = 'nbDemarchages';
+    var choix = [3, 5, 8, 10, 15];
+    if (actuel && choix.indexOf(actuel) === -1) choix.push(actuel);
+    choix.sort(function (a, b) { return a - b; }).forEach(function (n) {
+      var o = el('option', null, n + ' par jour' + (n === actuel ? ' (en ce moment)' : ''));
+      o.value = n;
+      nombre.appendChild(o);
+    });
+    nombre.value = String(actuel || 3);
+    r.appendChild(champReglage('Premiers contacts et reprises de contact', nombre));
+    var gmail = el('select');
+    gmail.id = 'choixGmail';
+    [['attente', '⏸ En attente'], ['ouvert', '▶ Ouvertes : ils partent comme les autres']].forEach(function (x) {
+      var o = el('option', null, x[1]);
+      o.value = x[0];
+      gmail.appendChild(o);
+    });
+    gmail.value = s.gmailEnAttente ? 'attente' : 'ouvert';
+    r.appendChild(champReglage('Adresses Gmail', gmail));
+    r.appendChild(el('p', 'note', 'Augmentez par petites étapes, au plus une fois toutes les deux semaines. N’ouvrez Gmail qu’après un essai arrivé en boîte de réception (ci-dessous). Les réponses et les relances ne sont pas comptées.'));
+    boutonReglage(r, 'Enregistrer le rythme', 'principal', function (x) { action('consoleRythme', [Number(nombre.value), gmail.value === 'ouvert'], function () { x.disabled = true; }); });
+
+    // Essai anti-spam
+    var t = document.getElementById('reglageEssai');
+    t.replaceChildren();
+    t.appendChild(el('p', 'note', 'Envoyez une copie d’un vrai mail à une adresse Gmail qui n’a jamais échangé avec la boîte de diffusion : celle d’un ami, par exemple. Regardez ensuite où elle est arrivée.'));
+    var adresse = el('input');
+    adresse.type = 'email';
+    adresse.id = 'adresseEssai';
+    adresse.autocomplete = 'off';
+    t.appendChild(champReglage('Adresse de l’essai', adresse));
+    boutonReglage(t, 'Envoyer l’essai', 'principal', function (x) {
+      if (!adresse.value.trim()) { toast('Écrivez d’abord une adresse.', true); return; }
+      action('consoleEssaiSpam', [adresse.value], function () { x.disabled = true; });
+    });
+    var ul = el('ul', 'etapes');
+    ul.appendChild(el('li', null, 'Boîte de réception : vous pouvez ouvrir les adresses Gmail.'));
+    ul.appendChild(el('li', null, 'Spam : laissez-les en attente et réessayez deux ou trois semaines plus tard, avec une autre adresse.'));
+    t.appendChild(ul);
+  }
+
   // ── IA ─────────────────────────────────────────────────────────
   var NOMS_IA = { mistral: 'Mistral', gemini: 'Gemini (Google)', groq: 'Groq', openrouter: 'OpenRouter' };
   function nomIA(n) { return NOMS_IA[n] || n; }
@@ -1631,6 +1792,47 @@
     });
   });
   document.getElementById('btnActualiser').addEventListener('click', charger);
+  document.getElementById('btnPlus').addEventListener('click', function () { menuPlus(this.getAttribute('aria-expanded') !== 'true'); });
+  document.getElementById('application').addEventListener('click', function () { menuPlus(false); });
+
+  // Application rouverte après un moment : l’accueil se met à jour tout seul (jamais une page où l’on est en train d’écrire).
+  var cacheDepuis = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { cacheDepuis = Date.now(); return; }
+    if (jeton && cacheDepuis && Date.now() - cacheDepuis > 600000 && document.getElementById('onglet-accueil').getAttribute('aria-selected') === 'true') charger();
+  });
+
+  // Installation sur le téléphone (page autonome seulement, et tant que l’application n’est pas installée).
+  (function () {
+    var installee = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (!ADRESSE_API || installee) return;
+    var zone = document.getElementById('installer');
+    var texte = document.getElementById('texteInstaller');
+    var b = document.getElementById('btnInstaller');
+    var invite = null;
+    var ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/.test(ua)) {
+      texte.textContent = 'Dans Safari, touchez le bouton Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ». Le mot de passe vous sera demandé une fois.';
+      zone.hidden = false;
+    } else if (/Android/.test(ua)) {
+      texte.textContent = 'Dans Chrome, ouvrez le menu ⋮ en haut à droite, puis « Ajouter à l’écran d’accueil » ou « Installer l’application ».';
+      zone.hidden = false;
+    }
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      invite = e;
+      texte.textContent = 'Installez la console comme une application : une icône, et elle s’ouvre en plein écran.';
+      b.hidden = false;
+      zone.hidden = false;
+    });
+    b.addEventListener('click', function () {
+      if (!invite) return;
+      invite.prompt();
+      invite = null;
+      b.hidden = true;
+    });
+    window.addEventListener('appinstalled', function () { zone.hidden = true; });
+  })();
   document.getElementById('agentActif').addEventListener('change', function () {
     var b = this;
     var pause = !b.checked;

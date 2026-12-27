@@ -203,6 +203,13 @@
   <symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
   <symbol id="i-date" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 14.5l2 2 4-4"/></symbol>
   <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-maison" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></symbol>
+  <symbol id="i-groupe" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-courbe" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-4 3 2 5-6"/></symbol>
+  <symbol id="i-ia" viewBox="0 0 24 24"><path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/></symbol>
+  <symbol id="i-reglage" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></symbol>
+  <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
   <symbol id="i-alerte" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
 </svg>
@@ -381,6 +388,10 @@
       <details><summary>« ⚠ Même IA » sur un mail</summary><p>D’habitude, une IA écrit et une autre relit. Ici, une seule était disponible : elle a fait les deux. Lisez ce mail de plus près avant de le valider.</p></details>
       <details><summary>« Rejeter » : que devient la raison ?</summary><p>Elle est proposée comme leçon dans l’onglet Leçons du classeur, inactive tant que vous ne passez pas « Active » à OUI.</p></details>
       <details><summary>Quand partent les mails validés ?</summary><p>Au prochain créneau d’envoi : par défaut du lundi au vendredi, de 9 h à 18 h, dans la limite du plafond quotidien.</p></details>
+      <details><summary>Arrêter tout de suite les envois réels</summary><p>Dans la console, onglet « Réglages » : « Revenir en mode test ». Plus rien ne part aux organisateurs, et les mails validés mais pas encore partis redeviennent « À valider ».</p></details>
+      <details><summary>« ⏸ Gmail en attente » sur un mail</summary><p>Gmail se méfie des adresses récentes. Ces mails attendent que la nôtre soit mieux connue. Vous pouvez les valider : ils partiront quand les adresses Gmail seront ouvertes, dans l’onglet « Réglages ».</p></details>
+      <details><summary>Nos mails arrivent-ils en spam ?</summary><p>Onglet « Réglages » : envoyez un essai à une adresse Gmail qui n’a jamais échangé avec la boîte de diffusion. S’il arrive en boîte de réception, vous pouvez ouvrir les adresses Gmail. Sinon, réessayez deux ou trois semaines plus tard, avec une autre adresse.</p></details>
+      <details><summary>Installer la console sur mon téléphone</summary><p>Ouvrez le lien de la console sur le téléphone. Sur iPhone, dans Safari : bouton Partager, puis « Sur l’écran d’accueil ». Sur Android, dans Chrome : menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». L’icône est un soleil avec un œil. Le mot de passe est demandé une fois, puis environ une fois par mois.</p></details>
       <details><summary>La console ne s’ouvre pas</summary><p>Ouvrez le lien dans une fenêtre de navigation privée. Après plusieurs essais de mot de passe ratés, elle se bloque 15 minutes.</p></details>
       <details><summary>Mot de passe oublié ou à changer</summary><p>Demandez à Charles : il le change depuis le classeur, menu « Magma Diffusion &gt; Mot de passe de la console… ».</p></details>
       <details><summary>Ajouter des contacts</summary><p>Dans l’onglet Contacts du classeur, une ligne par personne. L’« accroche personnalisée » est obligatoire : un fait vrai et vérifiable sur la personne ou sa structure. Sans accroche, l’agent ne prospecte pas.</p></details>
@@ -474,7 +485,9 @@
         m.appendChild(b); m.appendChild(ligne('À contacter · Contacté · En discussion · Programmé'));
       } },
     { nom: 'IA', titre: 'Les IA qui écrivent', points: ['L’état de chaque IA : elle marche, ou elle est en panne, et pourquoi.', 'Si un modèle tombe en panne, l’agent en essaie un autre tout seul.', 'Pour en changer vous-même : « Choisir un modèle », « Essayer », lisez le mail inventé, puis « Utiliser cette IA ».'],
-      maquette: function (m) { m.appendChild(ligne('OpenRouter · Marche', 'Choisir un modèle')); m.appendChild(ligne('Modèle Exemple · essai réussi', 'Utiliser cette IA', true)); } }
+      maquette: function (m) { m.appendChild(ligne('OpenRouter · Marche', 'Choisir un modèle')); m.appendChild(ligne('Modèle Exemple · essai réussi', 'Utiliser cette IA', true)); } },
+    { nom: 'Réglages', titre: 'Le mode, le rythme, les spams', points: ['Mode test ou envoi réel : le changement demande une confirmation.', 'Le nombre de démarchages par jour, et les adresses Gmail en attente ou ouvertes.', 'Un essai pour voir si vos mails arrivent en spam.'],
+      maquette: function (m) { m.appendChild(ligne('En ce moment : mode test', 'Passer en envoi réel')); m.appendChild(ligne('3 par jour · Gmail en attente', 'Enregistrer le rythme', true)); } }
   ];
   var barreOnglets = document.getElementById('ongletsConsole');
   var boutonsOnglets = ONGLETS.map(function (o, i) {

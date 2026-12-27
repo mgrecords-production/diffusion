@@ -1,0 +1,17 @@
+{
+  "name": "Diffusion MGR",
+  "short_name": "Diffusion",
+  "description": "La console de l’agent de diffusion de Magma Groove Records.",
+  "id": "/diffusion/",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "fr",
+  "display": "standalone",
+  "background_color": "#F9F6F0",
+  "theme_color": "#1B2436",
+  "icons": [
+    { "src": "icones/diffusion-logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/diffusion-logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/diffusion-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
