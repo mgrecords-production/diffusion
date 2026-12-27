@@ -236,6 +236,8 @@
 
   #vue-reglages select { width: 100%; max-width: 440px; }
   #vue-reglages .etapes { margin-top: 14px; }
+  .voir { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .voir input { width: 20px; height: 20px; margin: 0; }
   nav .icone, #btnPlus { display: none; }
   .installer { display: flex; gap: 14px; align-items: flex-start; margin-top: 30px; }
   .installer .icone { width: 28px; height: 28px; margin-top: 2px; }
@@ -478,6 +480,8 @@
     <div class="carte" id="reglageRythme"><p class="vide">Chargement…</p></div>
     <h2>Mes mails arrivent-ils en spam ?</h2>
     <div class="carte" id="reglageEssai"><p class="vide">Chargement…</p></div>
+    <h2>Mot de passe de la console</h2>
+    <div class="carte" id="reglageMotDePasse"><p class="vide">Chargement…</p></div>
   </section>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -1432,6 +1436,43 @@
     ul.appendChild(el('li', null, 'Boîte de réception : vous pouvez ouvrir les adresses Gmail.'));
     ul.appendChild(el('li', null, 'Spam : laissez-les en attente et réessayez deux ou trois semaines plus tard, avec une autre adresse.'));
     t.appendChild(ul);
+
+    // Mot de passe (un vrai formulaire : le navigateur propose ainsi de retenir le nouveau)
+    var p = document.getElementById('reglageMotDePasse');
+    p.replaceChildren();
+    p.appendChild(el('p', 'note', 'Lettres, chiffres, espaces, accents : tout est permis, avec 8 caractères au moins. Les autres appareils devront saisir le nouveau mot de passe.'));
+    var f = el('form');
+    var secret = function (id, titre, auto) {
+      var i = el('input');
+      i.type = 'password';
+      i.id = id;
+      i.autocomplete = auto;
+      f.appendChild(champReglage(titre, i));
+      return i;
+    };
+    var ancien = JETON_CLASSEUR ? null : secret('mdpActuel', 'Mot de passe actuel', 'current-password');
+    var neuf = secret('mdpNouveau', 'Nouveau mot de passe', 'new-password');
+    var bis = secret('mdpConfirme', 'Le même, une seconde fois', 'new-password');
+    var voir = el('input');
+    voir.type = 'checkbox';
+    var ligne = el('label', 'voir');
+    ligne.appendChild(voir);
+    ligne.appendChild(document.createTextNode(' Afficher ce que je tape'));
+    voir.addEventListener('change', function () { [ancien, neuf, bis].forEach(function (i) { if (i) i.type = voir.checked ? 'text' : 'password'; }); });
+    f.appendChild(ligne);
+    var pied = el('div', 'actions');
+    var ok = bouton('Changer le mot de passe', 'principal');
+    ok.type = 'submit';
+    pied.appendChild(ok);
+    f.appendChild(pied);
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var manque = ancien && !ancien.value ? 'Entrez d’abord le mot de passe actuel.' : neuf.value.length < 8 ? 'Choisissez au moins 8 caractères.' : neuf.value !== bis.value ? 'Les deux saisies du nouveau mot de passe ne sont pas identiques.' : '';
+      if (manque) { toast(manque, true); return; }
+      action('consoleMotDePasse', [ancien ? ancien.value : '', neuf.value], function () { ok.disabled = true; });
+    });
+    p.appendChild(f);
+    p.appendChild(el('p', 'note', 'Mot de passe oublié ? Il se change aussi depuis le classeur : menu Magma Diffusion > Mot de passe de la console…'));
   }
 
   // ── IA ─────────────────────────────────────────────────────────
