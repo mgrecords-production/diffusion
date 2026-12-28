@@ -480,6 +480,8 @@
     <div class="carte" id="reglageRythme"><p class="vide">Chargement…</p></div>
     <h2>Mes mails arrivent-ils en spam ?</h2>
     <div class="carte" id="reglageEssai"><p class="vide">Chargement…</p></div>
+    <h2>Sauvegarde</h2>
+    <div class="carte" id="reglageSauvegarde"><p class="vide">Chargement…</p></div>
     <h2>Mot de passe de la console</h2>
     <div class="carte" id="reglageMotDePasse"><p class="vide">Chargement…</p></div>
   </section>
@@ -1436,6 +1438,21 @@
     ul.appendChild(el('li', null, 'Boîte de réception : vous pouvez ouvrir les adresses Gmail.'));
     ul.appendChild(el('li', null, 'Spam : laissez-les en attente et réessayez deux ou trois semaines plus tard, avec une autre adresse.'));
     t.appendChild(ul);
+
+    // Sauvegarde
+    var g = document.getElementById('reglageSauvegarde');
+    g.replaceChildren();
+    var sv = s.sauvegarde || {};
+    g.appendChild(el('h3', null, sv.le ? 'Dernière copie : ' + new Date(sv.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Aucune copie pour l’instant'));
+    g.appendChild(el('p', 'note', 'Chaque semaine, l’agent copie le classeur (contacts, groupes, mails, réglages) dans le Drive du compte de diffusion. Faites-en une vous-même avant une grosse modification.'));
+    if (/^https:\/\/docs\.google\.com\//.test(sv.url || '')) {
+      var lien = el('a', null, 'Ouvrir la dernière copie');
+      lien.href = sv.url;
+      lien.target = '_blank';
+      lien.rel = 'noopener noreferrer';
+      g.appendChild(lien);
+    }
+    boutonReglage(g, 'Sauvegarder maintenant', 'principal', function (x) { action('consoleSauvegarder', [], function () { x.disabled = true; x.textContent = 'Copie en cours…'; }); });
 
     // Mot de passe (un vrai formulaire : le navigateur propose ainsi de retenir le nouveau)
     var p = document.getElementById('reglageMotDePasse');

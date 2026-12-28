@@ -232,6 +232,7 @@
   <a href="#reponses">Les réponses</a>
   <a href="#groupes">Les groupes</a>
   <a href="#rodage">Le rodage</a>
+  <a href="#autonomie">Sans Claude</a>
   <a href="#souci">Un souci ?</a>
 </nav>
 
@@ -369,6 +370,25 @@
       <div class="piste"><div class="rempli" id="rempli"></div><div class="seuil" aria-hidden="true"></div></div>
       <input type="range" id="curseur" min="0" max="100" value="55" step="5">
       <div class="verdict-jauge" id="verdictJauge" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- Seul, sans aide technique -->
+  <section id="autonomie">
+    <span class="surtitre">SANS CLAUDE</span>
+    <h2>Faire tourner l’agent vous-même</h2>
+    <p class="chapo">L’agent vit chez Google et utilise des IA gratuites. Il continue sans abonnement Claude. Voici ce qu’il attend de vous.</p>
+    <div class="rodage">
+      <div class="affiche moutarde"><small>CHAQUE JOUR OUVRÉ</small><h3>Cinq minutes</h3><p>Ouvrez la console : validez ou corrigez les mails, puis passez les appels conseillés. Les réponses d’abord.</p></div>
+      <div class="affiche peche"><small>CHAQUE SEMAINE</small><h3>Trois coups d’œil</h3><p>L’accueil n’affiche pas d’alerte. Dans Gmail, rien n’attend sous « Magma/Humain requis », ni dans les spams. Onglet « Réglages » : la dernière copie a moins de huit jours.</p></div>
+      <div class="affiche bleu"><small>CHAQUE MOIS</small><h3>Le réglage fin</h3><p>Refaites l’essai anti-spam. S’il arrive en boîte de réception et que tout va bien, montez le rythme d’un cran.</p></div>
+    </div>
+    <div style="margin-top:18px">
+      <details><summary>Une panne : par où commencer ?</summary><p>1. Un doute sur ce qui part ? Onglet « Réglages », « Revenir en mode test ». 2. L’agent n’écrit plus ? Onglet « IA » : choisissez un autre modèle, puis « Essayer ». 3. Rien ne bouge ? Sur l’accueil, vérifiez que l’agent est actif, puis « Lancer un cycle maintenant ». 4. Toujours rien ? Dans le classeur, onglet Journal : la dernière ligne « Erreur » dit ce qui coince.</p></details>
+      <details><summary>J’ai effacé ou abîmé quelque chose dans le classeur</summary><p>Dans le classeur : Fichier &gt; Historique des versions &gt; Afficher l’historique des versions. Choisissez un moment d’avant l’erreur, puis « Restaurer cette version ». Mettez d’abord l’agent en pause sur l’accueil. Pour quelques lignes seulement, recopiez-les depuis la dernière copie (onglet « Réglages »).</p></details>
+      <details><summary>Le classeur a disparu</summary><p>Regardez d’abord dans la corbeille de Google Drive : il y reste 30 jours. L’agent y est attaché, il revient donc avec lui. N’utilisez pas une copie à sa place : elle contient vos données, mais pas l’agent.</p></details>
+      <details><summary>Google demande une nouvelle autorisation</summary><p>Ouvrez le classeur avec le compte de diffusion, puis menu « Magma Diffusion &gt; Lancer un cycle maintenant » : la demande s’affiche. Vérifiez que c’est bien le compte de diffusion, puis acceptez.</p></details>
+      <details><summary>Il faut modifier le code</summary><p>Le code et son mode d’emploi sont conservés dans le dépôt GitHub de Magma Groove Records. Une personne qui connaît Google Apps Script peut reprendre à partir du fichier README. Pour l’usage courant, vous n’en avez pas besoin.</p></details>
     </div>
   </section>
 
