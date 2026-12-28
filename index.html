@@ -774,6 +774,7 @@
       : 'Production : les mails validés partent vers les contacts.');
     garantie(true, 'Au plus ' + s.plafond + ' envois par jour, de ' + (s.heuresEnvoi || '9-18').replace('-', ' h à ') + ' h, et au plus ' + s.prospectionsParJour + ' premiers contacts préparés par jour.');
     if (s.demarchagesParJour !== '') garantie(true, 'Démarrage progressif : au plus ' + s.demarchagesParJour + ' démarchages réels par jour. Les mails validés en plus partent les jours suivants.');
+    if (s.file && s.file.pleine) garantie(true, 'File pleine : ' + s.file.n + ' démarchages attendent déjà. L’agent préparera de nouveaux premiers contacts quand il en restera moins de ' + s.file.limite + '. Les réponses, les relances et les reprises de contact continuent.');
     if (s.gmailEnAttente) garantie(true, '⏸ Les démarchages vers des adresses Gmail attendent, pour ne pas finir en spam. Les réponses et les relances partent normalement.');
     garantie(true, 'Chaque mail est relu par une seconde IA et un correcteur ; l’agent n’invente ni fait, ni lien, ni promesse.');
   }
