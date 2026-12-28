@@ -355,7 +355,7 @@
     </div>
 
     <h2>Pour qui l’agent travaille</h2>
-    <p class="intro">Cochez les groupes pour lesquels l’agent prospecte en ce moment.</p>
+    <p class="intro" id="introGroupes">Cochez les groupes pour lesquels l’agent prospecte en ce moment.</p>
     <div id="groupes" class="groupes"><p class="vide">Chargement…</p></div>
     <p class="note" id="noteGroupes">Les relances et les réponses continuent pour tous les groupes, même en pause.</p>
 
@@ -431,7 +431,7 @@
     </form>
     <div id="lectures" aria-live="polite"></div>
     <h2>Vos groupes</h2>
-    <p class="intro">Modifiez une fiche ici plutôt que dans le classeur. La mise en diffusion se fait depuis l’accueil.</p>
+    <p class="intro">Modifiez une fiche ici plutôt que dans le classeur. <span class="ou-diffuser">La mise en diffusion se fait depuis l’accueil.</span></p>
     <div id="fichesGroupes"><p class="vide">Chargement…</p></div>
   </section>
 
@@ -713,7 +713,8 @@
     if (s.ia.length === 1) bandeaux.appendChild(bandeau('alerte', 'Une seule IA configurée (' + s.ia[0] + ') : ajoutez-en une deuxième pour que la relecture soit faite par une IA différente de la rédaction.'));
     var t = s.temps || {};
     if (t.cycles && t.minutes >= t.limite * 0.8) bandeaux.appendChild(bandeau('alerte', 'L’agent a utilisé ' + t.minutes + ' des ' + t.limite + ' minutes que Google lui accorde par jour. À la limite, il s’arrête tout seul et reprend le lendemain. Si cela se répète, réduisez PROSPECTIONS_PAR_JOUR ou HEURES_ACTIVITE dans l’onglet Réglages.'));
-    if (s.pauseProspection && !s.pause) bandeaux.appendChild(bandeau('erreur', 'Prospection en pause : aucun groupe n’est en diffusion. Cochez au moins un groupe plus bas.'));
+    if (s.pauseProspection && !s.pause) bandeaux.appendChild(bandeau('erreur', 'Prospection en pause : aucun groupe n’est en diffusion. ' + (s.booking ? 'Cochez « Booking » pour au moins un groupe, dans le Cerveau.' : 'Cochez au moins un groupe plus bas.')));
+    if ((s.alertesDispos || []).length) bandeaux.appendChild(bandeau('alerte', 'Disponibilités des musiciens', s.alertesDispos));
 
     afficherControle(s);
     afficherGroupes(d.groupes || [], d.suivi || {});
@@ -784,6 +785,10 @@
     var zone = document.getElementById('groupes');
     zone.replaceChildren();
     if (!groupes.length) { zone.appendChild(el('p', 'vide', 'Aucun groupe dans l’onglet Groupes.')); return; }
+    // Classeur des disponibilités branché : la case « Booking » du Cerveau décide, la console ne fait qu’afficher.
+    var booking = donnees.stats.booking;
+    document.getElementById('introGroupes').textContent = booking ? 'Ces groupes se choisissent dans le Cerveau, avec la case « Booking ». Un changement met environ une heure à arriver ici.' : 'Cochez les groupes pour lesquels l’agent prospecte en ce moment.';
+    document.querySelectorAll('.ou-diffuser').forEach(function (x) { x.textContent = booking ? 'La mise en diffusion se fait dans le Cerveau, avec la case « Booking ».' : 'La mise en diffusion se fait depuis l’accueil.'; });
     groupes.forEach(function (g) {
       var c = el('article', 'groupe' + (g.enDiffusion ? ' on' : ''));
       if (!g.actif) c.appendChild(el('span', 'etiquette', 'Fiche en préparation'));
@@ -794,8 +799,8 @@
       bascule.type = 'checkbox';
       bascule.setAttribute('role', 'switch');
       bascule.checked = g.enDiffusion;
-      inter.appendChild(bascule);
-      inter.appendChild(el('span', null, g.enDiffusion ? 'En diffusion' : 'En pause'));
+      if (!booking) inter.appendChild(bascule);
+      inter.appendChild(el('span', null, (booking ? (g.enDiffusion ? '✓ ' : '⏸ ') : '') + (g.enDiffusion ? 'En diffusion' : 'En pause')));
       c.appendChild(inter);
       var pied = el('div', 'pied');
       pied.appendChild(el('span', null, g.aProspecter + ' ' + accord(g.aProspecter, 'contact', 'contacts') + ' à prospecter'));
@@ -989,21 +994,30 @@
       ok.disabled = true;
       retour.className = 'retour';
       retour.textContent = 'Enregistrement…';
-      serveur('consoleConfirmerDate', [{
+      var enregistrer = function (absenceVue) { serveur('consoleConfirmerDate', [{
         contactId: x.contactId, cle: x.cle || '', groupe: groupe.value, date: date.value, heure: heure.value, lieu: lieu.value,
-        organisateur: organisateur.value, ville: ville.value, email: email.value
+        organisateur: organisateur.value, ville: ville.value, email: email.value, absenceVue: absenceVue
       }], function (msg) {
         document.getElementById('resultatsFiches').replaceChildren();
         document.getElementById('rechercheFiche').value = '';
         toast(msg);
         charger();
-      }, function (e) {
+      }, function (e) { malgreAbsence(e, enregistrer, function () {
         ok.disabled = false;
         retour.className = 'retour erreur';
         retour.textContent = messageErreur(e);
-      });
+      }); }); };
+      enregistrer(false);
     });
     return f;
+  }
+
+  // Musicien absent ou date à vérifier : le serveur refuse une première fois, la personne confirme en connaissance de cause.
+  function malgreAbsence(e, envoyer, abandon) {
+    var m = String(e && e.message ? e.message : e);
+    if (!/^(Error: )?Disponibilités : /.test(m)) { abandon(e); return; }
+    if (window.confirm(m.replace(/^(Error: )?Disponibilités : /, '') + '\n\nContinuer quand même ?')) envoyer(true);
+    else abandon(e);
   }
 
   function carteFiche(x) {
@@ -1020,6 +1034,7 @@
     raison.appendChild(el('span', null, (x.le ? x.le + ' : ' : '') + (x.resume || 'Accord sur une date.')));
     c.appendChild(raison);
     if (x.doute) c.appendChild(el('div', 'doute', x.doute));
+    if (x.dispo) x.dispo.lignes.forEach(function (l) { c.appendChild(el('div', 'doute', l)); });
     if (x.extrait) {
       var d = el('details');
       d.open = true;
@@ -1271,7 +1286,7 @@
     c.appendChild(p.form);
     var ok = bouton(l.cible ? 'Enregistrer les changements' : 'Enregistrer la fiche', 'principal');
     ok.addEventListener('click', function () {
-      if (!l.cible && !window.confirm('Créer la fiche ' + deNom(l.nom) + ' ? Le groupe sera en pause : l’agent ne prospectera pas pour lui tant que vous ne l’aurez pas mis en diffusion depuis l’accueil.')) return;
+      if (!l.cible && !window.confirm('Créer la fiche ' + deNom(l.nom) + ' ? Le groupe sera en pause : l’agent ne prospectera pas pour lui tant que vous ne l’aurez pas mis en diffusion ' + (donnees.stats.booking ? 'dans le Cerveau (case « Booking »).' : 'depuis l’accueil.'))) return;
       ok.disabled = true;
       retour.className = 'retour';
       retour.textContent = 'Enregistrement…';
@@ -1717,6 +1732,13 @@
 
     if (e.gmailEnAttente) c.appendChild(el('div', 'conseil', '⏸ Adresse Gmail : en envoi réel, ce mail attendra que l’adresse de diffusion soit mieux connue de Gmail. Commencez plutôt par les autres.'));
 
+    if (e.dispo) {
+      var dispo = el('div', 'infos');
+      dispo.appendChild(el('strong', null, 'Disponibilités (pour vous seulement, ne pas l’écrire dans le mail) :'));
+      e.dispo.lignes.forEach(function (l) { dispo.appendChild(el('div', null, l)); });
+      c.appendChild(dispo);
+    }
+
     if (e.infos) {
       var infos = el('div', 'infos');
       infos.appendChild(el('strong', null, 'À compléter avant l’envoi (l’IA n’a rien inventé) :'));
@@ -1800,7 +1822,10 @@
       if (e.infos && !window.confirm('Des informations manquaient (encadré jaune). Les avez-vous ajoutées ou vérifiées ?')) return;
       if (e.statut === 'Bloqué' && !window.confirm('Cet élément a été bloqué par le contrôle qualité. Confirmez-vous l’envoi après votre relecture ?')) return;
       occupe('Envoi en cours…');
-      serveur('consoleValider', [e.id, objet.value, corps.value], function (msg) { libre(msg, false); setTimeout(charger, 1500); }, echec);
+      var envoyer = function (absenceVue) {
+        serveur('consoleValider', [e.id, objet.value, corps.value, absenceVue], function (msg) { libre(msg, false); setTimeout(charger, 1500); }, function (err) { malgreAbsence(err, envoyer, echec); });
+      };
+      envoyer(false);
     });
     bRefaire.addEventListener('click', function () { zone.classList.toggle('ouverte'); consigne.focus(); });
     bGo.addEventListener('click', function () {
