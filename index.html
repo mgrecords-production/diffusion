@@ -229,6 +229,7 @@
   .carte-connexion p { margin: 0; color: var(--doux); font-size: 14px; }
   .carte-connexion button { width: 100%; margin-top: 18px; padding: 11px 18px; font-size: 16px; }
   .carte-connexion .retour { display: block; margin-top: 12px; min-height: 20px; }
+  .carte-connexion .petit { font-size: 12.5px; margin-top: 4px; }
   .soleil-petit { width: 64px; height: 64px; margin: 0 0 8px; }
 
   .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20; max-width: min(92vw, 580px); background: var(--prusse); color: var(--lin); padding: 12px 20px; border-radius: 16px; box-shadow: 0 10px 28px rgba(27, 36, 54, .3); font-weight: 500; }
@@ -236,6 +237,9 @@
 
   #vue-reglages select { width: 100%; max-width: 440px; }
   #vue-reglages .etapes { margin-top: 14px; }
+  .ligne-acces { border-top: 1px solid rgba(27, 36, 54, .15); padding-top: 14px; margin-top: 14px; }
+  .ligne-acces .note { margin: 2px 0 0; }
+  #lienPersonnel { width: 100%; margin-top: 8px; }
   .voir { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
   .voir input { width: 20px; height: 20px; margin: 0; }
   nav .icone, #btnPlus { display: none; }
@@ -309,12 +313,29 @@
   <form id="formConnexion" class="carte-connexion" autocomplete="on">
     <svg class="soleil-petit" viewBox="0 0 120 120" aria-hidden="true"><g fill="#E6694F"><rect x="56" y="4" width="8" height="24" rx="4"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(45 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(90 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(135 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(180 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(225 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(270 60 60)"/><rect x="56" y="4" width="8" height="24" rx="4" transform="rotate(315 60 60)"/></g><circle cx="60" cy="60" r="27" fill="#F2A945"/></svg>
     <h2>Bonjour !</h2>
-    <p>Entrez le mot de passe de l’équipe pour ouvrir la console de diffusion.</p>
-    <input type="text" name="username" value="Magma Diffusion" autocomplete="username" hidden>
+    <p>Entrez votre prénom et votre mot de passe pour ouvrir la console de diffusion.</p>
+    <label class="champ" for="prenom">Prénom</label>
+    <input type="text" id="prenom" name="username" autocomplete="username" autocapitalize="words" spellcheck="false">
     <label class="champ" for="motDePasse">Mot de passe</label>
     <input type="password" id="motDePasse" name="password" autocomplete="current-password" required>
     <button id="btnConnexion" class="principal" type="submit">Entrer</button>
     <span id="retourConnexion" class="retour erreur" role="alert"></span>
+    <p class="petit">Pas encore d’accès personnel ? Laissez le prénom vide et entrez le mot de passe commun. Mot de passe oublié ? Demandez un nouveau lien à un administrateur.</p>
+  </form>
+  <form id="formInvitation" class="carte-connexion" autocomplete="on" hidden>
+    <h2 id="titreInvitation">Bienvenue !</h2>
+    <p id="texteInvitation">Vérification du lien…</p>
+    <div id="champsInvitation" hidden>
+      <input type="text" id="prenomInvitation" name="username" autocomplete="username" hidden>
+      <label class="champ" for="mdpChoisi">Votre mot de passe</label>
+      <input type="password" id="mdpChoisi" autocomplete="new-password">
+      <label class="champ" for="mdpChoisiBis">Le même, une seconde fois</label>
+      <input type="password" id="mdpChoisiBis" autocomplete="new-password">
+      <label class="voir"><input type="checkbox" id="voirChoisi"> Afficher ce que je tape</label>
+      <button id="btnInvitation" class="principal" type="submit">Enregistrer et entrer</button>
+    </div>
+    <span id="retourInvitation" class="retour erreur" role="alert"></span>
+    <button id="btnRetourConnexion" type="button">Aller à la connexion</button>
   </form>
 </div>
 <nav id="navigation" role="tablist" aria-label="Sections" hidden>
@@ -474,15 +495,22 @@
 
   <!-- ── Réglages ── -->
   <section id="vue-reglages" role="tabpanel" aria-labelledby="onglet-reglages" hidden>
+    <div id="reglagesEnvoi">
     <h2>Mode d’envoi</h2>
     <div class="carte" id="reglageMode"><p class="vide">Chargement…</p></div>
     <h2>Rythme du démarchage</h2>
     <div class="carte" id="reglageRythme"><p class="vide">Chargement…</p></div>
     <h2>Mes mails arrivent-ils en spam ?</h2>
     <div class="carte" id="reglageEssai"><p class="vide">Chargement…</p></div>
+    </div>
+    <p class="note" id="reglagesReserves" hidden>Le mode d’envoi, le rythme et l’essai anti-spam sont réservés aux administrateurs.</p>
     <h2>Sauvegarde</h2>
     <div class="carte" id="reglageSauvegarde"><p class="vide">Chargement…</p></div>
-    <h2>Mot de passe de la console</h2>
+    <div id="blocAcces" hidden>
+      <h2>Qui a accès à la console</h2>
+      <div class="carte" id="reglageAcces"></div>
+    </div>
+    <h2 id="titreMotDePasse">Mot de passe</h2>
     <div class="carte" id="reglageMotDePasse"><p class="vide">Chargement…</p></div>
   </section>
 </main>
@@ -521,14 +549,39 @@
     try { if (j) window.localStorage.setItem(CLE_STOCKAGE, j); else window.localStorage.removeItem(CLE_STOCKAGE); } catch (e) { /* stockage indisponible : il faudra se reconnecter */ }
   }
   var jeton = JETON_CLASSEUR || lireJeton();
+  var CLE_PRENOM = 'magmaDiffusionPrenom';
+  function lirePrenom() { try { return window.localStorage.getItem(CLE_PRENOM) || ''; } catch (e) { return ''; } }
+  function garderPrenom(p) { try { window.localStorage.setItem(CLE_PRENOM, p); } catch (e) { /* sans gravité */ } }
+  // Lien personnel : le code est après le « # », donc jamais transmis au serveur qui héberge la page. Il est aussitôt retiré de la barre d’adresse.
+  var invitation = (/^#invitation=([0-9a-f]{64})$/.exec(window.location.hash) || [])[1] || '';
+  if (invitation) { try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* sans gravité */ } }
+  var lienCree = null; // dernier lien créé, montré une seule fois à l’administrateur
 
   function ecranConnexion(message) {
+    lienCree = null;
     document.getElementById('ecranConnexion').hidden = false;
+    document.getElementById('formConnexion').hidden = false;
+    document.getElementById('formInvitation').hidden = true;
     ['navigation', 'application', 'btnActualiser', 'btnDeconnexion', 'mode', 'badgePause'].forEach(function (id) { document.getElementById(id).hidden = true; });
     var r = document.getElementById('retourConnexion');
     r.textContent = message || '';
     document.getElementById('btnConnexion').disabled = false;
-    document.getElementById('motDePasse').focus();
+    var p = document.getElementById('prenom');
+    if (!p.value) p.value = lirePrenom();
+    document.getElementById(p.value ? 'motDePasse' : 'prenom').focus();
+  }
+  function ecranInvitation() {
+    ecranConnexion('');
+    document.getElementById('formConnexion').hidden = true;
+    document.getElementById('formInvitation').hidden = false;
+    var texte = document.getElementById('texteInvitation');
+    appeler('consoleInvitation', [invitation], function (r) {
+      document.getElementById('titreInvitation').textContent = 'Bienvenue, ' + r.nom + ' !';
+      texte.textContent = 'Choisissez votre mot de passe, avec 8 caractères au moins. Vous entrerez ensuite avec votre prénom (' + r.nom + ') et ce mot de passe.';
+      document.getElementById('prenomInvitation').value = r.nom;
+      document.getElementById('champsInvitation').hidden = false;
+      document.getElementById('mdpChoisi').focus();
+    }, function (e) { texte.textContent = e && e.message ? e.message : String(e); });
   }
   function ecranApplication() {
     document.getElementById('ecranConnexion').hidden = true;
@@ -575,7 +628,7 @@
   // Tout appel au serveur passe par ici : le jeton de session part en premier argument.
   function serveur(fonction, args, succes, echec) {
     appeler(fonction, [jeton].concat(args || []), succes, function (e) {
-      if (sessionPerdue(e)) { deconnecte('Votre session a expiré : entrez de nouveau le mot de passe.'); return; }
+      if (sessionPerdue(e)) { deconnecte('Votre connexion a pris fin : entrez de nouveau votre mot de passe.'); return; }
       if (echec) echec(e);
     });
   }
@@ -726,7 +779,7 @@
     afficherFichesGroupes(d);
     afficherAvancement();
     afficherIA(s.etatsIA || []);
-    afficherReglages(s);
+    afficherReglages(s, d);
     compteurPlus();
   }
 
@@ -1386,7 +1439,110 @@
     return b;
   }
 
-  function afficherReglages(s) {
+  function dateCourte(ms) { return new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }
+  function heureCourte(ms) { return new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+  function adresseConsole() { return ADRESSE_API ? window.location.origin + window.location.pathname : document.getElementById('lienGuide').href.replace(/guide\.html.*$/, ''); }
+  // Crée un accès ou un nouveau lien : le lien s’affiche une seule fois, dans la carte.
+  function demanderLien(fonction, args, b) {
+    b.disabled = true;
+    serveur(fonction, args, function (r) { lienCree = { id: r.id, nom: r.nom, url: adresseConsole() + '#invitation=' + r.code }; toast('Lien créé pour ' + r.nom + ' : copiez-le maintenant.'); charger(); },
+      function (e) { b.disabled = false; toast(messageErreur(e), true); });
+  }
+
+  function afficherAcces(d) {
+    var bloc = document.getElementById('blocAcces');
+    bloc.hidden = !d.acces;
+    if (!d.acces) return;
+    var z = document.getElementById('reglageAcces');
+    z.replaceChildren();
+    z.appendChild(el('p', 'note', 'Chaque personne entre avec son prénom et son propre mot de passe. Administrateur : tout. Équipe : tout, sauf les réglages d’envoi et cette liste.'));
+    if (lienCree) {
+      var boite = el('div', 'bandeau info');
+      boite.appendChild(el('strong', null, 'Lien personnel de ' + lienCree.nom));
+      boite.appendChild(el('p', null, 'Envoyez-le à cette personne seulement, en message privé. Il sert une seule fois, pendant 24 heures. Il ne sera plus affiché ensuite.'));
+      var url = el('input');
+      url.type = 'text';
+      url.readOnly = true;
+      url.id = 'lienPersonnel';
+      url.value = lienCree.url;
+      url.setAttribute('aria-label', 'Lien personnel de ' + lienCree.nom);
+      url.addEventListener('focus', function () { url.select(); });
+      boite.appendChild(url);
+      boutonReglage(boite, 'Copier le lien', 'principal', function (x) {
+        url.select();
+        var fait = function () { x.textContent = '✓ Copié'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url.value).then(fait, function () { if (document.execCommand('copy')) fait(); });
+        else if (document.execCommand('copy')) fait();
+      });
+      z.appendChild(boite);
+    }
+    if (!d.acces.length) z.appendChild(el('p', 'note', 'Personne pour l’instant. Commencez par vous-même, au niveau administrateur.'));
+    d.acces.forEach(function (a) {
+      var ligne = el('div', 'ligne-acces');
+      var moi = d.moi.nom === a.nom;
+      ligne.appendChild(el('strong', null, a.nom + (moi ? ' (vous)' : '')));
+      var etat = a.etat === 'coupé' ? '⛔ Accès coupé' : a.etat === 'actif' ? '✓ Actif' : a.etat === 'lien' ? '⏳ Lien à ouvrir avant le ' + dateCourte(a.finLien) + ' à ' + heureCourte(a.finLien) + (a.motDePasse ? ' (l’ancien mot de passe marche encore)' : '') : '⚠ Lien expiré : créez-en un nouveau';
+      ligne.appendChild(el('div', 'note', (a.niveau === 'administrateur' ? 'Administrateur' : 'Équipe') + ' · ' + etat + (a.connexion ? ' · dernière connexion le ' + dateCourte(a.connexion) : '')));
+      var pied = el('div', 'actions');
+      var lien = bouton('Nouveau lien', null);
+      lien.addEventListener('click', function () { demanderLien('consoleNouveauLien', [a.id], lien); });
+      pied.appendChild(lien);
+      if (!moi && a.etat !== 'coupé') {
+        var autre = a.niveau === 'administrateur' ? 'equipe' : 'administrateur';
+        var niveau = bouton(autre === 'equipe' ? 'Passer en équipe' : 'Passer administrateur', null);
+        niveau.addEventListener('click', function () { action('consoleNiveauAcces', [a.id, autre], function () { niveau.disabled = true; }); });
+        pied.appendChild(niveau);
+        var couper = bouton('Couper l’accès', 'danger');
+        couper.addEventListener('click', function () {
+          if (!window.confirm('Couper l’accès de ' + a.nom + ' ? Ses appareils seront déconnectés tout de suite. Les autres personnes gardent leur accès.')) return;
+          if (lienCree && lienCree.id === a.id) lienCree = null;
+          action('consoleCouperAcces', [a.id], function () { couper.disabled = true; });
+        });
+        pied.appendChild(couper);
+      }
+      ligne.appendChild(pied);
+      z.appendChild(ligne);
+    });
+    var f = el('form', 'ligne-acces');
+    f.appendChild(el('h3', null, 'Ajouter une personne'));
+    var nom = el('input');
+    nom.type = 'text';
+    nom.id = 'nouveauPrenom';
+    nom.maxLength = 40;
+    nom.autocomplete = 'off';
+    f.appendChild(champReglage('Prénom', nom));
+    var choix = el('select');
+    choix.id = 'nouveauNiveau';
+    [['equipe', 'Équipe : valider les mails, les dates, les groupes'], ['administrateur', 'Administrateur : tout, y compris les réglages d’envoi et les accès']].forEach(function (x) {
+      var o = el('option', null, x[1]);
+      o.value = x[0];
+      choix.appendChild(o);
+    });
+    f.appendChild(champReglage('Niveau', choix));
+    var pied2 = el('div', 'actions');
+    var creer = bouton('Créer son lien', 'principal');
+    creer.type = 'submit';
+    pied2.appendChild(creer);
+    f.appendChild(pied2);
+    f.addEventListener('submit', function (ev) { ev.preventDefault(); demanderLien('consoleCreerAcces', [nom.value, choix.value], creer); });
+    z.appendChild(f);
+    if (d.motDePasseCommun) {
+      var c = el('div', 'ligne-acces');
+      c.appendChild(el('h3', null, 'Mot de passe commun'));
+      c.appendChild(el('p', 'note', 'Il marche encore. Retirez-le quand chaque personne a choisi son mot de passe.'));
+      boutonReglage(c, 'Retirer le mot de passe commun', 'danger', function (x) {
+        if (!window.confirm('Retirer le mot de passe commun ? Les appareils qui l’utilisent seront déconnectés. Chacun entrera avec son prénom et son mot de passe.')) return;
+        action('consoleRetirerCommun', [], function () { x.disabled = true; });
+      });
+      z.appendChild(c);
+    }
+  }
+
+  function afficherReglages(s, d) {
+    var reserve = d.moi.niveau === 'equipe';
+    document.getElementById('reglagesEnvoi').hidden = reserve;
+    document.getElementById('reglagesReserves').hidden = !reserve;
+    afficherAcces(d);
     // Mode d’envoi
     var m = document.getElementById('reglageMode');
     m.replaceChildren();
@@ -1473,7 +1629,8 @@
     // Mot de passe (un vrai formulaire : le navigateur propose ainsi de retenir le nouveau)
     var p = document.getElementById('reglageMotDePasse');
     p.replaceChildren();
-    p.appendChild(el('p', 'note', 'Lettres, chiffres, espaces, accents : tout est permis, avec 8 caractères au moins. Les autres appareils devront saisir le nouveau mot de passe.'));
+    document.getElementById('titreMotDePasse').textContent = d.moi.nom ? 'Mon mot de passe' : 'Mot de passe commun';
+    p.appendChild(el('p', 'note', 'Lettres, chiffres, espaces, accents : tout est permis, avec 8 caractères au moins. ' + (d.moi.nom ? 'Vos autres appareils devront' : 'Les autres appareils qui l’utilisent devront') + ' saisir le nouveau mot de passe.'));
     var f = el('form');
     var secret = function (id, titre, auto) {
       var i = el('input');
@@ -1505,7 +1662,7 @@
       action('consoleMotDePasse', [ancien ? ancien.value : '', neuf.value], function () { ok.disabled = true; });
     });
     p.appendChild(f);
-    p.appendChild(el('p', 'note', 'Mot de passe oublié ? Il se change aussi depuis le classeur : menu Magma Diffusion > Mot de passe de la console…'));
+    p.appendChild(el('p', 'note', d.moi.nom ? 'Mot de passe oublié ? Un administrateur vous crée un nouveau lien.' : 'Mot de passe oublié ? Il se change aussi depuis le classeur : menu Magma Diffusion > Mot de passe de la console…'));
   }
 
   // ── IA ─────────────────────────────────────────────────────────
@@ -1936,11 +2093,13 @@
     var champ = document.getElementById('motDePasse');
     var bouton = document.getElementById('btnConnexion');
     var retour = document.getElementById('retourConnexion');
+    var prenom = document.getElementById('prenom').value.trim();
     if (!champ.value) return;
     bouton.disabled = true;
     retour.textContent = '';
-    appeler('consoleConnexion', [champ.value],
+    appeler('consoleConnexion', [champ.value, prenom],
       function (j) {
+        garderPrenom(prenom);
         jeton = j;
         if (!JETON_CLASSEUR) garderJeton(j);
         champ.value = '';
@@ -1952,12 +2111,37 @@
         champ.select();
       });
   });
+  document.getElementById('voirChoisi').addEventListener('change', function () {
+    var type = this.checked ? 'text' : 'password';
+    ['mdpChoisi', 'mdpChoisiBis'].forEach(function (id) { document.getElementById(id).type = type; });
+  });
+  document.getElementById('btnRetourConnexion').addEventListener('click', function () { invitation = ''; charger(); });
+  document.getElementById('formInvitation').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var a = document.getElementById('mdpChoisi');
+    var b = document.getElementById('mdpChoisiBis');
+    var retour = document.getElementById('retourInvitation');
+    var envoyer = document.getElementById('btnInvitation');
+    if (document.getElementById('champsInvitation').hidden) return;
+    retour.textContent = a.value.length < 8 ? 'Choisissez au moins 8 caractères.' : a.value !== b.value ? 'Les deux saisies ne sont pas identiques.' : '';
+    if (retour.textContent) return;
+    envoyer.disabled = true;
+    appeler('consoleAccepterInvitation', [invitation, a.value], function (r) {
+      invitation = '';
+      a.value = b.value = '';
+      jeton = r.jeton;
+      if (!JETON_CLASSEUR) garderJeton(jeton);
+      garderPrenom(r.nom);
+      toast('C’est enregistré. Bienvenue, ' + r.nom + ' !');
+      charger();
+    }, function (e) { envoyer.disabled = false; retour.textContent = e && e.message ? e.message : String(e); });
+  });
   document.getElementById('btnDeconnexion').addEventListener('click', function () {
     var ancien = jeton;
     deconnecte('Vous êtes déconnecté.');
     appeler('consoleDeconnexion', [ancien], function () {}, function () {});
   });
-  charger();
+  if (invitation && !JETON_CLASSEUR) ecranInvitation(); else charger();
 </script>
 </body>
 </html>
