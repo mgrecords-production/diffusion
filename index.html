@@ -1004,6 +1004,24 @@
     return b;
   }
 
+  // Raison facultative, demandée dans la page : certains navigateurs ignorent window.prompt, et le bouton semblait ne rien faire.
+  function caseRaison(question, libelle, faire) {
+    var zone = el('div', 'consigne');
+    var champ = el('textarea');
+    champ.style.minHeight = '70px';
+    champ.setAttribute('aria-label', question);
+    var oui = bouton(libelle, 'danger');
+    var non = bouton('Ne rien changer', 'secondaire');
+    var actions = el('div', 'actions');
+    actions.appendChild(oui); actions.appendChild(non);
+    zone.appendChild(el('label', 'champ', question));
+    zone.appendChild(champ);
+    zone.appendChild(actions);
+    oui.addEventListener('click', function () { faire(champ.value.trim()); });
+    non.addEventListener('click', function () { zone.classList.remove('ouverte'); });
+    return { zone: zone, oui: oui, basculer: function () { if (zone.classList.toggle('ouverte')) champ.focus(); } };
+  }
+
   // Formulaire commun : accord relevé par l’agent, ou date ajoutée à la main depuis une fiche.
   function formulaireDate(x, groupes) {
     var f = el('form', 'formulaire');
@@ -1130,12 +1148,13 @@
     l.appendChild(b);
     if (p.etat === 'annulée') return l;
     var non = bouton('Annuler cette date', 'danger');
-    non.addEventListener('click', function () {
-      var raison = window.prompt('Annuler la date du ' + p.quand + ' (' + p.groupe + ') ? Vous pouvez indiquer la raison.', '');
-      if (raison === null) return;
-      action('consoleAnnulerPiste', [p.id, raison], function () { non.disabled = true; });
+    var annuler = caseRaison('Annuler la date du ' + p.quand + ' (' + p.groupe + ') ? Vous pouvez indiquer la raison.', 'Oui, annuler cette date', function (raison) {
+      action('consoleAnnulerPiste', [p.id, raison], function () { non.disabled = true; annuler.oui.disabled = true; });
     });
+    annuler.zone.style.flexBasis = '100%';
+    non.addEventListener('click', annuler.basculer);
     l.appendChild(non);
+    l.appendChild(annuler.zone);
     return l;
   }
 
@@ -1960,8 +1979,13 @@
     bGo.style.marginTop = '8px';
     zone.appendChild(bGo);
     c.appendChild(zone);
+    var rejet = caseRaison('Pourquoi rejeter ce mail ? (facultatif, sert à améliorer l’agent)', 'Oui, rejeter ce mail', function (raison) {
+      occupe('Rejet…');
+      serveur('consoleRejeter', [e.id, raison], function (msg) { libre(msg, false); setTimeout(charger, 800); }, echec);
+    });
+    c.appendChild(rejet.zone);
 
-    var boutons = [bValider, bRefaire, bRejeter, bGo];
+    var boutons = [bValider, bRefaire, bRejeter, bGo, rejet.oui];
     function occupe(message) {
       boutons.forEach(function (b) { b.disabled = true; });
       retour.className = 'retour';
@@ -1984,17 +2008,12 @@
       };
       envoyer(false);
     });
-    bRefaire.addEventListener('click', function () { zone.classList.toggle('ouverte'); consigne.focus(); });
+    bRefaire.addEventListener('click', function () { rejet.zone.classList.remove('ouverte'); zone.classList.toggle('ouverte'); consigne.focus(); });
     bGo.addEventListener('click', function () {
       occupe('Nouvelle version en préparation (une à deux minutes)…');
       serveur('consoleRefaire', [e.id, consigne.value], function (msg) { libre(msg, false); setTimeout(charger, 800); }, echec);
     });
-    bRejeter.addEventListener('click', function () {
-      var raison = window.prompt('Pourquoi rejeter ce mail ? (facultatif, sert à améliorer l’agent)', '');
-      if (raison === null) return;
-      occupe('Rejet…');
-      serveur('consoleRejeter', [e.id, raison], function (msg) { libre(msg, false); setTimeout(charger, 800); }, echec);
-    });
+    bRejeter.addEventListener('click', function () { zone.classList.remove('ouverte'); rejet.basculer(); });
     return c;
   }
 
