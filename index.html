@@ -234,6 +234,9 @@
 
   .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20; max-width: min(92vw, 580px); background: var(--prusse); color: var(--lin); padding: 12px 20px; border-radius: 16px; box-shadow: 0 10px 28px rgba(27, 36, 54, .3); font-weight: 500; }
   .toast.erreur { background: var(--peche-texte); }
+  .question { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 30; width: min(92vw, 480px); max-height: 86vh; overflow: auto; background: var(--carte); color: var(--prusse); border: 2px solid var(--moutarde); border-radius: 20px; padding: 20px; box-shadow: 0 18px 50px rgba(27, 36, 54, .35); }
+  .question::backdrop { background: rgba(27, 36, 54, .55); }
+  .question p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 
   #vue-reglages select { width: 100%; max-width: 440px; }
   #vue-reglages .etapes { margin-top: 14px; }
@@ -874,12 +877,12 @@
   }
 
   function changerGroupe(g, bascule) {
-    if (bascule.checked && !g.actif && !window.confirm('La fiche de ' + g.nom + ' est marquée « en préparation » (Actif : NON dans l’onglet Groupes). La rendre active et lancer la diffusion ?')) {
-      bascule.checked = false;
-      return;
+    function choisir() {
+      var noms = donnees.groupes.filter(function (x) { return x === g ? bascule.checked : x.enDiffusion; }).map(function (x) { return x.nom; });
+      action('consoleChoisirGroupes', [noms], function () { document.querySelectorAll('#groupes input').forEach(function (x) { x.disabled = true; }); });
     }
-    var noms = donnees.groupes.filter(function (x) { return x === g ? bascule.checked : x.enDiffusion; }).map(function (x) { return x.nom; });
-    action('consoleChoisirGroupes', [noms], function () { document.querySelectorAll('#groupes input').forEach(function (x) { x.disabled = true; }); });
+    if (!bascule.checked || g.actif) { choisir(); return; }
+    demander('La fiche de ' + g.nom + ' est marquée « en préparation » (Actif : NON dans l’onglet Groupes). La rendre active et lancer la diffusion ?', 'Oui, lancer la diffusion', choisir, function () { bascule.checked = false; });
   }
 
   // ── Affiches de l’accueil ──────────────────────────────────────
@@ -1004,6 +1007,36 @@
     return b;
   }
 
+  // Question posée dans la page : certains navigateurs refusent window.confirm d’office. Rien ne se fait sans un clic sur « oui » ;
+  // « Ne rien changer » est le choix de départ, et la touche Échap y revient.
+  function demander(question, libelle, oui, non) {
+    if (document.querySelector('.question')) { if (non) non(); return; }
+    var d = el('dialog', 'question');
+    var texte = el('p', null, question);
+    texte.id = 'texteQuestion';
+    d.setAttribute('aria-labelledby', 'texteQuestion');
+    var bOui = bouton(libelle, 'principal');
+    var bNon = bouton('Ne rien changer', 'secondaire');
+    var actions = el('div', 'actions');
+    actions.appendChild(bOui); actions.appendChild(bNon);
+    d.appendChild(texte);
+    d.appendChild(actions);
+    var repondu = false;
+    function repondre(suite) {
+      if (repondu) return;
+      repondu = true;
+      if (d.close) d.close();
+      d.remove();
+      if (suite) suite();
+    }
+    bOui.addEventListener('click', function () { repondre(oui); });
+    bNon.addEventListener('click', function () { repondre(non); });
+    d.addEventListener('cancel', function (ev) { ev.preventDefault(); repondre(non); });
+    document.body.appendChild(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    bNon.focus();
+  }
+
   // Raison facultative, demandée dans la page : certains navigateurs ignorent window.prompt, et le bouton semblait ne rien faire.
   function caseRaison(question, libelle, faire) {
     var zone = el('div', 'consigne');
@@ -1061,7 +1094,9 @@
       ev.preventDefault();
       var manque = !groupe.value ? 'Choisissez le groupe.' : !date.value ? 'Indiquez la date.' : !organisateur.value.trim() ? 'Indiquez l’organisateur.' : '';
       if (manque) { retour.className = 'retour erreur'; retour.textContent = manque; return; }
-      if (!window.confirm('Confirmer cette date pour ' + groupe.value + ' ? Elle sera transmise pour préparer le devis, et les mails de prospection en attente pour ce contact seront annulés.')) return;
+      demander('Confirmer cette date pour ' + groupe.value + ' ? Elle sera transmise pour préparer le devis, et les mails de prospection en attente pour ce contact seront annulés.', 'Oui, confirmer la date', confirmer);
+    });
+    function confirmer() {
       ok.disabled = true;
       retour.className = 'retour';
       retour.textContent = 'Enregistrement…';
@@ -1079,7 +1114,7 @@
         retour.textContent = messageErreur(e);
       }); }); };
       enregistrer(false);
-    });
+    }
     return f;
   }
 
@@ -1087,8 +1122,7 @@
   function malgreAbsence(e, envoyer, abandon) {
     var m = String(e && e.message ? e.message : e);
     if (!/^(Error: )?Disponibilités : /.test(m)) { abandon(e); return; }
-    if (window.confirm(m.replace(/^(Error: )?Disponibilités : /, '') + '\n\nContinuer quand même ?')) envoyer(true);
-    else abandon(e);
+    demander(m.replace(/^(Error: )?Disponibilités : /, '') + '\n\nContinuer quand même ?', 'Oui, continuer', function () { envoyer(true); }, function () { abandon(e); });
   }
 
   function carteFiche(x) {
@@ -1116,8 +1150,9 @@
     var f = formulaireDate(x, groupes);
     var non = bouton('Ce n’est pas un accord', 'discret');
     non.addEventListener('click', function () {
-      if (!window.confirm('Retirer cette suggestion pour ' + x.qui + ' ? Aucune date ne sera enregistrée.')) return;
-      action('consoleEcarterDate', [x.contactId, x.cle], function () { non.disabled = true; });
+      demander('Retirer cette suggestion pour ' + x.qui + ' ? Aucune date ne sera enregistrée.', 'Oui, retirer la suggestion', function () {
+        action('consoleEcarterDate', [x.contactId, x.cle], function () { non.disabled = true; });
+      });
     });
     f.querySelector('.actions').insertBefore(non, f.querySelector('.retour'));
     c.appendChild(f);
@@ -1205,8 +1240,9 @@
       action('consoleOrganisateur', [o.cle, 'meme'], function () { meme.disabled = autre.disabled = true; });
     });
     autre.addEventListener('click', function () {
-      if (!window.confirm('Créer une nouvelle fiche pour ' + o.structure + ' ? Elle sera « En discussion », sans newsletter.')) return;
-      action('consoleOrganisateur', [o.cle, 'nouveau'], function () { meme.disabled = autre.disabled = true; });
+      demander('Créer une nouvelle fiche pour ' + o.structure + ' ? Elle sera « En discussion », sans newsletter.', 'Oui, créer la fiche', function () {
+        action('consoleOrganisateur', [o.cle, 'nouveau'], function () { meme.disabled = autre.disabled = true; });
+      });
     });
     actions.appendChild(meme);
     actions.appendChild(autre);
@@ -1331,8 +1367,9 @@
     retour.setAttribute('role', 'status');
     var abandon = bouton('Abandonner', 'discret');
     abandon.addEventListener('click', function () {
-      if (!window.confirm('Abandonner la lecture du dossier ' + deNom(l.nom) + ' ? Rien ne sera enregistré.')) return;
-      action('consoleAbandonnerLecture', [l.id], function () { abandon.disabled = true; });
+      demander('Abandonner la lecture du dossier ' + deNom(l.nom) + ' ? Rien ne sera enregistré.', 'Oui, abandonner', function () {
+        action('consoleAbandonnerLecture', [l.id], function () { abandon.disabled = true; });
+      });
     });
     if (l.etat === 'en attente' || l.etat === 'en cours') {
       c.appendChild(el('p', 'note', l.etat === 'en cours' ? 'L’agent lit le dossier en ce moment.' : 'Demandée le ' + quand(l.demandeLe) + '. L’agent la fera à son prochain passage (toutes les 15 minutes, de 7 h à 21 h). Pour aller plus vite : « Lancer un cycle maintenant » sur l’accueil.'));
@@ -1358,7 +1395,10 @@
     c.appendChild(p.form);
     var ok = bouton(l.cible ? 'Enregistrer les changements' : 'Enregistrer la fiche', 'principal');
     ok.addEventListener('click', function () {
-      if (!l.cible && !window.confirm('Créer la fiche ' + deNom(l.nom) + ' ? Le groupe sera en pause : l’agent ne prospectera pas pour lui tant que vous ne l’aurez pas mis en diffusion ' + (donnees.stats.booking ? 'dans le Cerveau (case « Booking »).' : 'depuis l’accueil.'))) return;
+      if (l.cible) { enregistrer(); return; }
+      demander('Créer la fiche ' + deNom(l.nom) + ' ? Le groupe sera en pause : l’agent ne prospectera pas pour lui tant que vous ne l’aurez pas mis en diffusion ' + (donnees.stats.booking ? 'dans le Cerveau (case « Booking »).' : 'depuis l’accueil.'), 'Oui, créer la fiche', enregistrer);
+    });
+    function enregistrer() {
       ok.disabled = true;
       retour.className = 'retour';
       retour.textContent = 'Enregistrement…';
@@ -1367,7 +1407,7 @@
         retour.className = 'retour erreur';
         retour.textContent = messageErreur(e);
       });
-    });
+    }
     actions.appendChild(ok);
     actions.appendChild(abandon);
     actions.appendChild(retour);
@@ -1389,8 +1429,9 @@
     if (/^https:\/\//i.test(g.champs.lien_epk || '')) {
       var relire = bouton('Relire le dossier', null);
       relire.addEventListener('click', function () {
-        if (!window.confirm('Relire le dossier ' + deNom(g.nom) + ' ? L’agent vous montrera ce qui a changé ; rien ne sera remplacé sans votre accord.')) return;
-        action('consoleLireDossier', ['', g.champs.lien_epk, g.nom], function () { relire.disabled = true; });
+        demander('Relire le dossier ' + deNom(g.nom) + ' ? L’agent vous montrera ce qui a changé ; rien ne sera remplacé sans votre accord.', 'Oui, relire le dossier', function () {
+          action('consoleLireDossier', ['', g.champs.lien_epk, g.nom], function () { relire.disabled = true; });
+        });
       });
       actions.appendChild(relire);
     }
@@ -1513,9 +1554,10 @@
         pied.appendChild(niveau);
         var couper = bouton('Couper l’accès', 'danger');
         couper.addEventListener('click', function () {
-          if (!window.confirm('Couper l’accès de ' + a.nom + ' ? Ses appareils seront déconnectés tout de suite. Les autres personnes gardent leur accès.')) return;
-          if (lienCree && lienCree.id === a.id) lienCree = null;
-          action('consoleCouperAcces', [a.id], function () { couper.disabled = true; });
+          demander('Couper l’accès de ' + a.nom + ' ? Ses appareils seront déconnectés tout de suite. Les autres personnes gardent leur accès.', 'Oui, couper l’accès', function () {
+            if (lienCree && lienCree.id === a.id) lienCree = null;
+            action('consoleCouperAcces', [a.id], function () { couper.disabled = true; });
+          });
         });
         pied.appendChild(couper);
       }
@@ -1550,8 +1592,9 @@
       c.appendChild(el('h3', null, 'Mot de passe commun'));
       c.appendChild(el('p', 'note', 'Il marche encore. Retirez-le quand chaque personne a choisi son mot de passe.'));
       boutonReglage(c, 'Retirer le mot de passe commun', 'danger', function (x) {
-        if (!window.confirm('Retirer le mot de passe commun ? Les appareils qui l’utilisent seront déconnectés. Chacun entrera avec son prénom et son mot de passe.')) return;
-        action('consoleRetirerCommun', [], function () { x.disabled = true; });
+        demander('Retirer le mot de passe commun ? Les appareils qui l’utilisent seront déconnectés. Chacun entrera avec son prénom et son mot de passe.', 'Oui, le retirer', function () {
+          action('consoleRetirerCommun', [], function () { x.disabled = true; });
+        });
       });
       z.appendChild(c);
     }
@@ -1775,8 +1818,9 @@
         pied.appendChild(utiliser);
         resultat.appendChild(pied);
         utiliser.addEventListener('click', function () {
-          if (!window.confirm('Utiliser ' + m.id + ' ? L’agent lui enverra ce qu’il faut pour écrire les mails : la fiche du contact, celle du groupe et les messages reçus. Entreprise : ' + m.entreprise + '.')) return;
-          action('consoleUtiliserIA', [x.nom, m.id], function () { utiliser.disabled = true; });
+          demander('Utiliser ' + m.id + ' ? L’agent lui enverra ce qu’il faut pour écrire les mails : la fiche du contact, celle du groupe et les messages reçus. Entreprise : ' + m.entreprise + '.', 'Oui, utiliser cette IA', function () {
+            action('consoleUtiliserIA', [x.nom, m.id], function () { utiliser.disabled = true; });
+          });
         });
       }, function (err) { essai.disabled = false; retour.className = 'retour erreur'; retour.textContent = messageErreur(err); });
     });
@@ -1855,8 +1899,9 @@
       action('consoleAppel', [a.id, 'fait', note.value, choix.value], function () { bOk.disabled = true; bFait.disabled = true; bNon.disabled = true; });
     });
     bNon.addEventListener('click', function () {
-      if (!window.confirm('Retirer la suggestion d’appel pour ' + a.qui + ' ?')) return;
-      action('consoleAppel', [a.id, 'ignore', '', ''], function () { bFait.disabled = true; bNon.disabled = true; });
+      demander('Retirer la suggestion d’appel pour ' + a.qui + ' ?', 'Oui, retirer', function () {
+        action('consoleAppel', [a.id, 'ignore', '', ''], function () { bFait.disabled = true; bNon.disabled = true; });
+      });
     });
     return c;
   }
@@ -2000,14 +2045,20 @@
 
     bValider.addEventListener('click', function () {
       if (!corps.value.trim()) { libre('Le message est vide.', true); return; }
-      if (e.infos && !window.confirm('Des informations manquaient (encadré jaune). Les avez-vous ajoutées ou vérifiées ?')) return;
-      if (e.statut === 'Bloqué' && !window.confirm('Cet élément a été bloqué par le contrôle qualité. Confirmez-vous l’envoi après votre relecture ?')) return;
+      var bloque = function () {
+        if (e.statut !== 'Bloqué') { partir(); return; }
+        demander('Cet élément a été bloqué par le contrôle qualité. Confirmez-vous l’envoi après votre relecture ?', 'Oui, envoyer', partir);
+      };
+      if (!e.infos) { bloque(); return; }
+      demander('Des informations manquaient (encadré jaune). Les avez-vous ajoutées ou vérifiées ?', 'Oui, envoyer le mail', bloque);
+    });
+    function partir() {
       occupe('Envoi en cours…');
       var envoyer = function (absenceVue) {
         serveur('consoleValider', [e.id, objet.value, corps.value, absenceVue], function (msg) { libre(msg, false); setTimeout(charger, 1500); }, function (err) { malgreAbsence(err, envoyer, echec); });
       };
       envoyer(false);
-    });
+    }
     bRefaire.addEventListener('click', function () { rejet.zone.classList.remove('ouverte'); zone.classList.toggle('ouverte'); consigne.focus(); });
     bGo.addEventListener('click', function () {
       occupe('Nouvelle version en préparation (une à deux minutes)…');
@@ -2096,8 +2147,9 @@
   document.getElementById('agentActif').addEventListener('change', function () {
     var b = this;
     var pause = !b.checked;
-    if (pause && !window.confirm('Mettre l’agent en pause ? Il ne lira plus la boîte et ne préparera ni n’enverra plus rien jusqu’à ce que vous le réactiviez.')) { b.checked = true; return; }
-    action('consolePause', [pause], function () { b.disabled = true; });
+    function appliquer() { action('consolePause', [pause], function () { b.disabled = true; }); }
+    if (!pause) { appliquer(); return; }
+    demander('Mettre l’agent en pause ? Il ne lira plus la boîte et ne préparera ni n’enverra plus rien jusqu’à ce que vous le réactiviez.', 'Oui, mettre en pause', appliquer, function () { b.checked = true; });
   });
   document.getElementById('btnCycle').addEventListener('click', function () {
     var b = this;
